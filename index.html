@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hồ Văn Trường | Web Developer &amp; Business Analyst</title>
+    <meta
+      name="description"
+      content="Portfolio của Hồ Văn Trường (VanTruongDUE), sinh viên năm 3 ngành Hệ thống Thông tin Quản lý tại DUE (GPA 3.70), định hướng Web Developer &amp; Business Analyst."
+    />
+    <meta name="theme-color" content="#05070F" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        var storageKey = 'vantruong_theme_v4';
+        var theme = 'dark';
+        try {
+          var saved = window.localStorage.getItem(storageKey);
+          if (saved === 'light' || saved === 'dark') {
+            theme = saved;
+          }
+        } catch (e) {}
+        var root = document.documentElement;
+        if (theme === 'dark') {
+          root.classList.add('dark');
+          root.style.colorScheme = 'dark';
+        } else {
+          root.classList.remove('dark');
+          root.style.colorScheme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
