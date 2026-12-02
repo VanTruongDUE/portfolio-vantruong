@@ -8,31 +8,33 @@
       name="description"
       content="Portfolio của Hồ Văn Trường (VanTruongDUE), sinh viên năm 3 ngành Hệ thống Thông tin Quản lý tại DUE (GPA 3.70), định hướng Web Developer &amp; Business Analyst."
     />
-    <meta name="theme-color" content="#05070F" />
+    <meta name="theme-color" content="#030712" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Hồ Văn Trường | Web Developer &amp; Business Analyst" />
+    <meta
+      property="og:description"
+      content="Sinh viên năm 3 ngành Hệ thống Thông tin Quản lý (DUE, GPA 3.70), kết hợp Business Analysis (BPMN, UML, SRS, SQL) và phát triển sản phẩm Web."
+    />
+    <meta property="og:image" content="/images/tasoha.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Hồ Văn Trường | Web Developer &amp; Business Analyst" />
+    <meta
+      name="twitter:description"
+      content="Sinh viên năm 3 ngành Hệ thống Thông tin Quản lý (DUE, GPA 3.70), kết hợp Business Analysis và phát triển sản phẩm Web."
+    />
+    <meta name="twitter:image" content="/images/tasoha.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Unbounded:wght@700;800;900&display=swap"
       rel="stylesheet"
     />
     <script>
       (function () {
-        var storageKey = 'vantruong_theme_v4';
-        var theme = 'dark';
-        try {
-          var saved = window.localStorage.getItem(storageKey);
-          if (saved === 'light' || saved === 'dark') {
-            theme = saved;
-          }
-        } catch (e) {}
         var root = document.documentElement;
-        if (theme === 'dark') {
-          root.classList.add('dark');
-          root.style.colorScheme = 'dark';
-        } else {
-          root.classList.remove('dark');
-          root.style.colorScheme = 'light';
-        }
+        root.classList.remove('dark');
+        root.style.colorScheme = 'light';
       })();
     </script>
   </head>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="vt-grad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="100%" stop-color="#A855F7" />
+    </linearGradient>
+    <linearGradient id="vt-ring" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.7" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#05070F" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="12" stroke="url(#vt-ring)" stroke-width="1.5" />
+  <!-- Geometric VT monogram -->
+  <path
+    d="M12.5 18.5 H20.5 L27.5 39.2 L33.5 22.8 H26.8 L29 18.5 H40.5 L29.4 47.5 H23.6 L12.5 18.5 Z"
+    fill="url(#vt-grad)"
+  />
+  <path
+    d="M31.8 18.5 H52 L49.8 23.8 H43.6 V47.5 H37.2 V23.8 H31.8 V18.5 Z"
+    fill="url(#vt-grad)"
+  />
+</svg>

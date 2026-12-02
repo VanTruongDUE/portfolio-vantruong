@@ -122,12 +122,22 @@ export function ProjectVisual({
 
   return (
     <div
-      className={`relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] ${className}`}
+      className={`glass-bevel relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[var(--bg-surface)] ${className}`}
     >
-      {/* Badge with subtle Neon Cyan border */}
-      <span className="absolute top-3 left-3 z-20 rounded-md border border-[var(--neon-cyan)]/45 bg-[#05070F]/80 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white uppercase shadow-[0_0_12px_var(--neon-glow-cyan)] backdrop-blur-md">
+      {/* Badge with high contrast in both Light and Dark themes */}
+      <span className="absolute top-3 left-3 z-20 rounded-md border border-cyan-400/55 bg-[#0B1120]/90 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-[#F8FAFC] uppercase shadow-[0_2px_12px_rgba(6,182,212,0.28)] backdrop-blur-md dark:border-[var(--neon-cyan)]/55 dark:bg-[#05070F]/85 dark:shadow-[0_0_14px_var(--neon-glow-cyan)]">
         {project.badge}
       </span>
+
+      {/* Subtle inner bevel hairline & top specular sheen */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 rounded-[inherit] ring-1 ring-black/8 ring-inset dark:ring-white/12"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent opacity-65 dark:via-cyan-200/35"
+      />
 
       {/* Diagonal sheen sweep on card hover */}
       <span
@@ -140,7 +150,7 @@ export function ProjectVisual({
           src={project.imageUrl}
           alt={project.imageAlt ?? project.title}
           sizes={sizes}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           onError={() => setFailedSrc(project.imageUrl ?? null)}
           className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"

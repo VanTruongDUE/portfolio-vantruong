@@ -1,9 +1,7 @@
-import { useRef, useState, type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import {
   motion,
   useReducedMotion,
-  useScroll,
-  useTransform,
 } from "motion/react";
 import {
   ArrowUpRight,
@@ -14,6 +12,7 @@ import {
   GitBranch,
   Layers,
   Pause,
+  Play,
   Server,
   Sparkles,
   Terminal,
@@ -28,11 +27,13 @@ import type {
 } from "../data/portfolio";
 import {
   ORBIT_STAGE_REVEAL,
-  SECTION_HEADING_WIPE,
   SECTION_REVEAL,
   TAP_SCALE,
   VIEWPORT_ONCE,
 } from "../lib/motion-tokens";
+import { KineticSectionHeading } from "./KineticSectionHeading";
+import { SpinningEarthCore } from "./SpinningEarthCore";
+import { TopographyBackdrop } from "./TopographyBackdrop";
 
 interface EcosystemSectionProps {
   content: LocaleContent["ecosystem"];
@@ -200,15 +201,9 @@ export function EcosystemSection({
   );
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [stageFocused, setStageFocused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
 
-  const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  const watermarkX = useTransform(scrollYProgress, [0, 1], [-22, 22]);
 
   const innerNodes = content.nodes.filter((node) => node.ring === "inner");
   const outerNodes = content.nodes.filter((node) => node.ring === "outer");
@@ -217,7 +212,7 @@ export function EcosystemSection({
   const activeNode =
     content.nodes.find((node) => node.id === activeNodeId) ?? content.nodes[0];
 
-  const isOrbitPaused = hoveredId !== null || stageFocused;
+  const isOrbitPaused = userPaused || hoveredId !== null || stageFocused;
 
   function handleFilterChange(category: EcosystemCategory) {
     setActiveFilter(category);
@@ -235,11 +230,12 @@ export function EcosystemSection({
 
   return (
     <section
-      ref={sectionRef}
       id="ecosystem"
-      className="relative scroll-mt-20 overflow-hidden pt-12 pb-8 sm:pt-16 sm:pb-10"
+      className="relative scroll-mt-20 overflow-hidden bg-[#F8FAFC] pt-14 pb-10 text-slate-900 sm:pt-18 sm:pb-12"
     >
-      {/* Chapter 3 Planetary Core Nebula backdrop — feathered top & bottom */}
+      <TopographyBackdrop tone="light" />
+
+      {/* Crisp Light Radial Ambient Accent */}
       <div
         aria-hidden="true"
         style={{
@@ -248,38 +244,19 @@ export function EcosystemSection({
           WebkitMaskImage:
             "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
         }}
-        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_56%_at_50%_52%,rgba(14,165,233,0.14),rgba(99,102,241,0.06)_52%,transparent_78%)] dark:bg-[radial-gradient(ellipse_78%_56%_at_50%_52%,rgba(11,34,112,0.58),rgba(8,22,74,0.28)_52%,transparent_78%)]"
+        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_75%_54%_at_50%_50%,rgba(37,99,235,0.09),rgba(0,212,255,0.05)_55%,transparent_78%)]"
       />
 
       <div className="container-wide relative z-10">
-        {/* Centered Header with Watermark */}
-        <div className="relative text-center">
-          <motion.p
-            aria-hidden="true"
-            style={prefersReducedMotion ? undefined : { x: watermarkX }}
-            className="text-[clamp(2.8rem,10vw,7.5rem)] leading-none font-extrabold tracking-tight text-[var(--watermark)] select-none"
-          >
-            {content.watermark}
-          </motion.p>
-
-          <p className="-mt-3 text-xs font-extrabold tracking-[0.28em] text-[var(--neon-cyan)] uppercase sm:-mt-5">
-            {content.eyebrow}
-          </p>
-
-          <motion.h2
-            variants={SECTION_HEADING_WIPE}
-            initial={prefersReducedMotion ? false : "hidden"}
-            whileInView="visible"
-            viewport={VIEWPORT_ONCE}
-            className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl"
-          >
-            {content.sectionTitle}
-          </motion.h2>
-
-          <p className="mx-auto mt-3 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            {content.subtitle}
-          </p>
-        </div>
+        {/* Centered Scroll-Linked Split Header */}
+        <KineticSectionHeading
+          watermark={content.watermark}
+          eyebrow={content.eyebrow}
+          title={content.sectionTitle}
+          subtitle={content.subtitle}
+          align="center"
+          variant="split"
+        />
 
         {/* 4 Category Filter Pills */}
         <div
@@ -331,24 +308,12 @@ export function EcosystemSection({
             isOrbitPaused ? "orbit-paused" : ""
           }`}
         >
-          {/* Central VT Core (outside .orbit-plane so it stays sharp & undistorted) */}
-          <div className="pointer-events-none absolute top-1/2 left-1/2 z-10 flex h-[68px] w-[112px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[50%] border border-cyan-300/50 bg-[radial-gradient(ellipse_at_center,#245BFF_0%,#0E2375_54%,#070D2C_100%)] px-2 text-center shadow-[0_0_48px_var(--orbit-core-glow),inset_0_0_24px_rgba(34,211,238,0.28)] sm:h-[164px] sm:w-[270px] sm:px-4 lg:h-[192px] lg:w-[320px]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-1.5 rounded-[50%] border border-cyan-300/30 sm:inset-2"
-            />
-            <span className="text-lg font-extrabold tracking-tight text-white drop-shadow-[0_0_12px_rgba(34,211,238,0.65)] sm:text-3xl">
-              VT
-            </span>
-            <span className="mt-0.5 text-[9px] font-semibold tracking-[0.16em] text-cyan-200/85 uppercase sm:text-[11px] sm:tracking-[0.2em]">
-              {content.coreLabel}
-            </span>
-            {activeNode ? (
-              <span className="mt-1 hidden max-w-[230px] truncate rounded-full border border-cyan-300/35 bg-white/10 px-2.5 py-0.5 text-xs font-medium text-white sm:inline-block">
-                {activeNode.name}
-              </span>
-            ) : null}
-          </div>
+          {/* Central 3D-shaded Spinning Planet Earth (outside .orbit-plane so it stays circular & crisp) */}
+          <SpinningEarthCore
+            activeLabel={activeNode?.name}
+            paused={userPaused}
+            ariaLabel={content.coreLabel}
+          />
 
           {/* Foreshortened Orbital Plane */}
           <div className="orbit-plane pointer-events-none absolute top-1/2 left-1/2 z-20 h-[326px] w-[326px] sm:h-[740px] sm:w-[740px] lg:h-[920px] lg:w-[920px]">
@@ -447,11 +412,40 @@ export function EcosystemSection({
           </div>
         </motion.div>
 
-        {/* Pause Hint */}
-        <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs text-[var(--text-muted)]">
-          <Pause className="h-3.5 w-3.5 text-[var(--neon-cyan)]" aria-hidden="true" />
-          <span>{content.pauseHint}</span>
-        </p>
+        {/* Orbit Play/Pause Control & Hover Hint */}
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-center">
+          <motion.button
+            type="button"
+            aria-pressed={userPaused}
+            onClick={() => setUserPaused((prev) => !prev)}
+            onMouseMove={updatePointerVars}
+            whileTap={prefersReducedMotion ? undefined : { scale: TAP_SCALE }}
+            className={`neon-interactive cosmic-glass glass-bevel inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold transition-interactive ${
+              userPaused
+                ? "border-[var(--neon-cyan)] bg-[var(--bg-chip)] text-[var(--text-primary)] shadow-[0_0_16px_var(--neon-glow-cyan)]"
+                : "border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            {userPaused ? (
+              <Play
+                className="h-3.5 w-3.5 text-[var(--neon-cyan)]"
+                aria-hidden="true"
+              />
+            ) : (
+              <Pause
+                className="h-3.5 w-3.5 text-[var(--neon-cyan)]"
+                aria-hidden="true"
+              />
+            )}
+            <span>
+              {userPaused ? content.resumeOrbitLabel : content.pauseOrbitLabel}
+            </span>
+          </motion.button>
+
+          <p className="text-xs text-[var(--text-muted)]">
+            {content.pauseHint}
+          </p>
+        </div>
 
         {/* Mobile Quick Skill Selector (< sm) so all 12 skills are effortless to tap */}
         <div className="mt-4 flex flex-wrap justify-center gap-1.5 sm:hidden">
@@ -483,7 +477,7 @@ export function EcosystemSection({
           whileInView="visible"
           viewport={VIEWPORT_ONCE}
           onMouseMove={updatePointerVars}
-          className="cosmic-glass neon-interactive mx-auto mt-6 min-h-[340px] max-w-4xl rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:min-h-[268px] sm:p-7"
+          className="cosmic-glass glass-bevel neon-interactive mx-auto mt-6 min-h-[348px] max-w-4xl rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:min-h-[282px] sm:p-7"
         >
           {activeNode ? (
             <motion.div
@@ -491,7 +485,7 @@ export function EcosystemSection({
               initial={prefersReducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.16 }}
-              className="flex min-h-[298px] flex-col justify-between sm:min-h-[212px]"
+              className="flex min-h-[306px] flex-col justify-between sm:min-h-[226px]"
             >
               <div>
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">

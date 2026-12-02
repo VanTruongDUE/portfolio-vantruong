@@ -1,17 +1,15 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
-  useScroll,
-  useTransform,
 } from "motion/react";
 import type { LocaleContent } from "../data/portfolio";
 import {
   JOURNEY_ROW_VARIANTS,
-  SECTION_HEADING_WIPE,
   VIEWPORT_ONCE,
 } from "../lib/motion-tokens";
+import { KineticSectionHeading } from "./KineticSectionHeading";
 
 interface JourneySectionProps {
   content: LocaleContent["journey"];
@@ -23,23 +21,19 @@ export function JourneySection({ content }: JourneySectionProps) {
     content.rows[0]?.id ?? null
   );
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  const watermarkX = useTransform(scrollYProgress, [0, 1], [20, -20]);
 
   const previewRowId =
     hoveredRowId ?? activeRowId ?? content.rows[0]?.id ?? null;
+  const activeIndex = Math.max(
+    0,
+    content.rows.findIndex((row) => row.id === previewRowId)
+  );
   const previewRow =
     content.rows.find((row) => row.id === previewRowId) ?? null;
 
   return (
     <section
-      ref={sectionRef}
       id="journey"
       className="relative scroll-mt-20 overflow-x-clip py-16 text-[#F4F7FF] sm:py-22"
     >
@@ -127,24 +121,13 @@ export function JourneySection({ content }: JourneySectionProps) {
 
       <div className="container-wide relative z-10">
         <div className="relative mb-12 flex flex-col justify-between gap-4 sm:mb-16 lg:flex-row lg:items-end">
-          <div>
-            <motion.p
-              aria-hidden="true"
-              style={prefersReducedMotion ? undefined : { x: watermarkX }}
-              className="text-[clamp(2.5rem,9vw,6.5rem)] leading-none font-extrabold tracking-tight text-white/[0.055] select-none"
-            >
-              {content.watermark}
-            </motion.p>
-            <motion.h2
-              variants={SECTION_HEADING_WIPE}
-              initial={prefersReducedMotion ? false : "hidden"}
-              whileInView="visible"
-              viewport={VIEWPORT_ONCE}
-              className="-mt-3 text-2xl font-bold tracking-tight text-white sm:-mt-6 sm:text-4xl"
-            >
-              {content.sectionTitle}
-            </motion.h2>
-          </div>
+          <KineticSectionHeading
+            watermark={content.watermark}
+            title={content.sectionTitle}
+            align="left"
+            variant="from-right"
+            darkSurface
+          />
 
           <p className="tabular-nums text-sm font-medium text-cyan-300/85">
             {content.summaryStat}
@@ -153,92 +136,113 @@ export function JourneySection({ content }: JourneySectionProps) {
 
         <div className="relative grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
           <div
-            className="border-t border-white/10 lg:col-span-8"
+            className="relative sm:pl-7 lg:col-span-8"
             onMouseLeave={() => setHoveredRowId(null)}
           >
-            {content.rows.map((row, index) => {
-              const isHighlighted =
-                hoveredRowId === row.id ||
-                (hoveredRowId === null && activeRowId === row.id);
-              const isDimmed =
-                hoveredRowId !== null && hoveredRowId !== row.id;
-              const isSelected = activeRowId === row.id;
+            {/* Glowing vertical timeline rail (sm+) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-8 bottom-8 left-[9px] hidden w-[2px] rounded-full bg-gradient-to-b from-[var(--neon-cyan)]/60 via-[var(--neon-violet)]/45 to-white/10 shadow-[0_0_12px_var(--neon-glow-cyan)] sm:block"
+            />
 
-              return (
-                <motion.div
-                  key={row.id}
-                  custom={index}
-                  variants={JOURNEY_ROW_VARIANTS}
-                  initial={prefersReducedMotion ? false : "hidden"}
-                  whileInView="visible"
-                  viewport={VIEWPORT_ONCE}
-                  onMouseEnter={() => setHoveredRowId(row.id)}
-                  className={`border-b border-white/10 transition-opacity duration-200 ${
-                    isDimmed ? "opacity-45" : "opacity-100"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveRowId((prev) =>
-                        prev === row.id ? null : row.id
-                      )
-                    }
-                    onFocus={() => setHoveredRowId(row.id)}
-                    aria-expanded={isSelected}
-                    className="flex w-full flex-col justify-between gap-2 py-6 text-left sm:flex-row sm:items-baseline sm:gap-6 sm:py-7"
+            <div className="border-t border-white/10">
+              {content.rows.map((row, index) => {
+                const isHighlighted = index === activeIndex;
+                const isDimmed =
+                  hoveredRowId !== null && hoveredRowId !== row.id;
+                const isSelected = activeRowId === row.id;
+
+                return (
+                  <motion.div
+                    key={row.id}
+                    custom={index}
+                    variants={JOURNEY_ROW_VARIANTS}
+                    initial={prefersReducedMotion ? false : "hidden"}
+                    whileInView="visible"
+                    viewport={VIEWPORT_ONCE}
+                    onMouseEnter={() => setHoveredRowId(row.id)}
+                    className={`relative border-b border-white/10 transition-opacity duration-200 ${
+                      isDimmed ? "opacity-45" : "opacity-100"
+                    }`}
                   >
-                    <div className="flex items-baseline gap-3.5">
-                      <span
-                        aria-hidden="true"
-                        className={`mt-1 h-2 w-2 shrink-0 rounded-full transition-interactive ${
-                          isHighlighted
-                            ? "bg-[var(--neon-cyan)] shadow-[0_0_12px_var(--neon-cyan)]"
-                            : "bg-white/25"
-                        }`}
-                      />
-                      <div>
-                        <h3 className="text-lg font-medium tracking-tight text-white sm:text-xl">
-                          {row.organization}
-                        </h3>
-                        <p className="mt-1 text-sm text-[#A5B4CF]">{row.role}</p>
-                      </div>
-                    </div>
-                    <span className="tabular-nums shrink-0 pl-5 text-sm text-cyan-200/75 sm:pl-0">
-                      {row.period}
-                    </span>
-                  </button>
+                    {/* Glowing rail node aligned with the vertical timeline rail (sm+) */}
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute top-[35px] -left-[23px] hidden h-2.5 w-2.5 rounded-full transition-interactive sm:block ${
+                        isHighlighted
+                          ? "scale-125 bg-[var(--neon-cyan)] ring-4 ring-cyan-400/25 shadow-[0_0_14px_var(--neon-cyan)]"
+                          : "bg-white/30 ring-2 ring-white/10"
+                      }`}
+                    />
 
-                  <AnimatePresence initial={false}>
-                    {isSelected ? (
-                      <motion.div
-                        key="detail"
-                        initial={
-                          prefersReducedMotion
-                            ? false
-                            : { height: 0, opacity: 0 }
-                        }
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={
-                          prefersReducedMotion
-                            ? { opacity: 0 }
-                            : { height: 0, opacity: 0 }
-                        }
-                        transition={{
-                          height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-                          opacity: { duration: 0.18 },
-                        }}
-                        className="overflow-hidden lg:hidden"
-                      >
-                        <p className="pb-5 pl-5 text-sm leading-relaxed text-[#A5B4CF]">
-                          {row.detail}
-                        </p>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
-                </motion.div>
-              );
-            })}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveRowId((prev) =>
+                          prev === row.id ? null : row.id
+                        )
+                      }
+                      onFocus={() => setHoveredRowId(row.id)}
+                      aria-expanded={isSelected}
+                      className="flex w-full flex-col justify-between gap-2 py-6 text-left sm:flex-row sm:items-baseline sm:gap-6 sm:py-7"
+                    >
+                      <div className="flex items-baseline gap-3.5 sm:gap-0">
+                        <span
+                          aria-hidden="true"
+                          className={`mt-1 h-2 w-2 shrink-0 rounded-full transition-interactive sm:hidden ${
+                            isHighlighted
+                              ? "bg-[var(--neon-cyan)] shadow-[0_0_12px_var(--neon-cyan)]"
+                              : "bg-white/25"
+                          }`}
+                        />
+                        <div>
+                          <h3 className="text-lg font-medium tracking-tight text-white sm:text-xl">
+                            {row.organization}
+                          </h3>
+                          <p className="mt-1 text-sm text-[#A5B4CF]">
+                            {row.role}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="tabular-nums shrink-0 pl-5 text-sm text-cyan-200/75 sm:pl-0">
+                        {row.period}
+                      </span>
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {isSelected ? (
+                        <motion.div
+                          key="detail"
+                          initial={
+                            prefersReducedMotion
+                              ? false
+                              : { height: 0, opacity: 0 }
+                          }
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={
+                            prefersReducedMotion
+                              ? { opacity: 0 }
+                              : { height: 0, opacity: 0 }
+                          }
+                          transition={{
+                            height: {
+                              duration: 0.28,
+                              ease: [0.22, 1, 0.36, 1],
+                            },
+                            opacity: { duration: 0.18 },
+                          }}
+                          className="overflow-hidden lg:hidden"
+                        >
+                          <p className="pb-5 pl-5 text-sm leading-relaxed text-[#A5B4CF] sm:pl-0">
+                            {row.detail}
+                          </p>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </motion.div>
+                );
+              })}
+            </div>
           </div>
 
           <div className="hidden lg:sticky lg:top-28 lg:col-span-4 lg:block">
@@ -252,7 +256,7 @@ export function JourneySection({ content }: JourneySectionProps) {
                 }
                 animate={{ opacity: 1, y: 0, rotate: 4 }}
                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="cosmic-glass rounded-2xl border border-cyan-400/45 bg-[#0D1222]/85 p-4 shadow-[0_0_36px_-10px_var(--neon-glow-cyan),0_0_28px_-12px_var(--neon-glow-violet)]"
+                className="cosmic-glass glass-bevel rounded-2xl border border-cyan-400/45 bg-[#0D1222]/85 p-4 shadow-[0_0_36px_-10px_var(--neon-glow-cyan),0_0_28px_-12px_var(--neon-glow-violet)]"
               >
                 {previewRow.previewImage &&
                 !failedImages[previewRow.previewImage] ? (

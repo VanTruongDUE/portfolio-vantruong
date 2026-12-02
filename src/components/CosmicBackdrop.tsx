@@ -126,16 +126,25 @@ const SPINE_TICKS = [0, 20, 40, 60, 80, 100] as const;
 
 export function CosmicBackdrop({ theme }: CosmicBackdropProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const auraRef = useRef<HTMLDivElement | null>(null);
   const prefersReduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
 
   const cyanOrbX = useTransform(scrollYProgress, [0, 0.5, 1], ["-8vw", "16vw", "-4vw"]);
   const cyanOrbY = useTransform(scrollYProgress, [0, 0.5, 1], ["-10vh", "20vh", "48vh"]);
-  const cyanOrbOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.28, 0.36, 0.24]);
+  const cyanOrbOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    theme === "dark" ? [0.36, 0.54, 0.38] : [0.24, 0.36, 0.26]
+  );
 
   const violetOrbX = useTransform(scrollYProgress, [0, 0.5, 1], ["6vw", "-18vw", "8vw"]);
   const violetOrbY = useTransform(scrollYProgress, [0, 0.5, 1], ["12vh", "-6vh", "-22vh"]);
-  const violetOrbOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.22, 0.34, 0.28]);
+  const violetOrbOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    theme === "dark" ? [0.34, 0.52, 0.4] : [0.22, 0.34, 0.28]
+  );
 
   const spineDotTransform = useTransform(
     scrollYProgress,
@@ -153,8 +162,10 @@ export function CosmicBackdrop({ theme }: CosmicBackdropProps) {
       return undefined;
     }
 
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const isReduced = Boolean(prefersReduced) || mediaQuery.matches;
+    const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointerQuery = window.matchMedia("(pointer: fine)");
+    const isReduced = Boolean(prefersReduced) || reduceMotionQuery.matches;
+    const hasFinePointer = finePointerQuery.matches;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -377,6 +388,9 @@ export function CosmicBackdrop({ theme }: CosmicBackdropProps) {
 
     if (isReduced) {
       drawFrame(0, null);
+      if (auraRef.current) {
+        auraRef.current.style.opacity = "0";
+      }
       const handleReducedResize = () => {
         resize();
         drawFrame(0, null);
@@ -391,22 +405,31 @@ export function CosmicBackdrop({ theme }: CosmicBackdropProps) {
     let lastTime = performance.now();
     let nextMeteorAt = lastTime + 5200;
     let shootingStar: ShootingStar | null = null;
+    let auraX = width * 0.5;
+    let auraY = height * 0.35;
 
-    const handleMouseMove = (event: MouseEvent) => {
+    const handlePointerMove = (event: PointerEvent) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.active = true;
+      if (hasFinePointer && auraRef.current) {
+        auraRef.current.style.opacity = theme === "dark" ? "0.26" : "0.16";
+      }
     };
 
-    const handleMouseLeave = () => {
+    const handlePointerLeave = () => {
       pointer.active = false;
+      if (auraRef.current) {
+        auraRef.current.style.opacity = "0";
+      }
     };
-
-    window.addEventListener("resize", resize);
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("mouseleave", handleMouseLeave);
 
     const renderLoop = (now: number) => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
@@ -433,17 +456,46 @@ export function CosmicBackdrop({ theme }: CosmicBackdropProps) {
         }
       }
 
+      if (hasFinePointer && auraRef.current && pointer.active) {
+        const lerp = Math.min(1, dt * 10);
+        auraX += (pointer.x - auraX) * lerp;
+        auraY += (pointer.y - auraY) * lerp;
+        auraRef.current.style.transform = `translate3d(${(auraX - 180).toFixed(1)}px, ${(auraY - 180).toFixed(1)}px, 0)`;
+      }
+
       drawFrame(now / 1000, shootingStar);
       rafId = window.requestAnimationFrame(renderLoop);
     };
 
-    rafId = window.requestAnimationFrame(renderLoop);
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!rafId) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(renderLoop);
+      }
+    };
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    document.addEventListener("mouseleave", handlePointerLeave);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    if (!document.hidden) {
+      rafId = window.requestAnimationFrame(renderLoop);
+    }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
       window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseleave", handleMouseLeave);
+      window.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("mouseleave", handlePointerLeave);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [theme, prefersReduced]);
 
@@ -451,6 +503,22 @@ export function CosmicBackdrop({ theme }: CosmicBackdropProps) {
     <>
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
         <canvas ref={canvasRef} className="block h-full w-full" />
+
+        {/* Ambient cursor aura (fine pointer only, 0 React re-render) */}
+        {!prefersReduced ? (
+          <div
+            ref={auraRef}
+            style={{
+              opacity: 0,
+              background:
+                "radial-gradient(circle, var(--neon-glow-cyan) 0%, var(--neon-glow-violet) 42%, transparent 72%)",
+              transitionProperty: "opacity",
+              transitionDuration: "260ms",
+              transitionTimingFunction: "ease-out",
+            }}
+            className="hidden pointer-fine:block fixed top-0 left-0 h-[360px] w-[360px] rounded-full blur-3xl will-change-transform pointer-events-none"
+          />
+        ) : null}
 
         <motion.div
           style={{

@@ -1,205 +1,294 @@
-import { useState, type MouseEvent } from "react";
+import { useRef, useState } from "react";
 import {
   motion,
-  useMotionValue,
   useReducedMotion,
+  useScroll,
   useSpring,
+  useTransform,
 } from "motion/react";
-import {
-  ArrowUpRight,
-  Download,
-  Facebook,
-  FileText,
-  Github,
-  Mail,
-} from "lucide-react";
-import type { HeroSocialItem, LocaleContent } from "../data/portfolio";
-import {
-  HERO_TEXT_VARIANTS,
-  PORTRAIT_REVEAL,
-  TAP_SCALE,
-  TILT_SPRING,
-} from "../lib/motion-tokens";
+import { ArrowDown } from "lucide-react";
+import type { LocaleContent } from "../data/portfolio";
+import { StarryNightBackdrop } from "./StarryNightBackdrop";
 
 interface HeroProps {
   content: LocaleContent["hero"];
+  onNavigateSection?: (sectionId: string) => void;
 }
 
-function getSocialIcon(id: HeroSocialItem["id"]) {
-  switch (id) {
-    case "github":
-      return Github;
-    case "facebook":
-      return Facebook;
-    case "email":
-      return Mail;
-    default:
-      return FileText;
-  }
+interface HeroImageErrors {
+  mountain?: boolean;
+  explorer?: boolean;
+  forestLeft?: boolean;
+  forestRight?: boolean;
 }
 
-function updatePointerVars(event: MouseEvent<HTMLElement>) {
-  const rect = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-  event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
-}
-
-export function Hero({ content }: HeroProps) {
-  const [portraitFailed, setPortraitFailed] = useState(false);
+export function Hero({ content, onNavigateSection }: HeroProps) {
+  const [imgErrors, setImgErrors] = useState<HeroImageErrors>({});
+  const heroRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
-  const rawPortraitX = useMotionValue(0);
-  const rawPortraitY = useMotionValue(0);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 150,
+    damping: 28,
+    mass: 0.2,
+  });
 
-  const portraitX = useSpring(rawPortraitX, TILT_SPRING);
-  const portraitY = useSpring(rawPortraitY, TILT_SPRING);
+  // Parallax layers driven by vertical scroll
+  const bgY = useTransform(smoothScroll, [0, 1], [0, 48]);
+  const bgScale = useTransform(smoothScroll, [0, 1], [1, 1.07]);
 
-  function handleStageMove(event: MouseEvent<HTMLDivElement>) {
-    if (prefersReducedMotion) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const nx = (event.clientX - rect.left) / rect.width - 0.5;
-    const ny = (event.clientY - rect.top) / rect.height - 0.5;
-    rawPortraitX.set(nx * 12);
-    rawPortraitY.set(ny * 8);
-  }
+  const titleY = useTransform(smoothScroll, [0, 0.55], [0, -46]);
+  const titleScale = useTransform(smoothScroll, [0, 0.55], [1, 1.06]);
+  const titleOpacity = useTransform(smoothScroll, [0, 0.2, 0.88], [1, 1, 0.25]);
+  const outlineX = useTransform(smoothScroll, [0, 0.65], [0, -36]);
+  const solidX = useTransform(smoothScroll, [0, 0.65], [0, 36]);
 
-  function handleStageLeave() {
-    rawPortraitX.set(0);
-    rawPortraitY.set(0);
-  }
+  const outlineChars = Array.from(content.outlineName.normalize("NFC"));
+  const solidChars = Array.from(content.solidName.normalize("NFC"));
+
+  const explorerScale = useTransform(smoothScroll, [0, 0.65], [1, 1.08]);
+  const leftCanopyX = useTransform(smoothScroll, [0, 0.65], ["0vw", "-18vw"]);
+  const rightCanopyX = useTransform(smoothScroll, [0, 0.65], ["0vw", "18vw"]);
+  const canopyScale = useTransform(smoothScroll, [0, 0.65], [1, 1.08]);
+  const bottomBarOpacity = useTransform(smoothScroll, [0, 0.28], [1, 0]);
+
+  const markImgError = (key: keyof HeroImageErrors) => {
+    setImgErrors((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+  };
 
   return (
     <section
-      id="top"
-      className="relative overflow-x-clip pt-3 pb-16 sm:pt-5 sm:pb-20"
+      ref={heroRef}
+      id="home"
+      className="relative h-[155svh] bg-[#02040B] text-white md:h-[185vh]"
     >
-      {/* Gentle bottom transition gradient guiding into Chapter 2 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-32 bg-gradient-to-b from-transparent to-[var(--bg-canvas)]/45"
-      />
-
-      <div className="container-wide relative z-10">
+      <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-end overflow-hidden bg-[#02040B]">
+        {/* Layer 1: Full-Bleed Moonlit Alpine Mountain & Midnight Starry Sky */}
         <div
-          onMouseMove={handleStageMove}
-          onMouseLeave={handleStageLeave}
-          className="group/stage relative mx-auto flex h-[390px] w-full items-end justify-center overflow-visible sm:h-[500px] lg:h-[580px]"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          style={{
+            background:
+              "radial-gradient(ellipse 90% 65% at 50% 24%, #0E234E 0%, #07112B 45%, #02040B 88%)",
+          }}
         >
-          {/* Enlarged real portrait anchored at bottom, upper half keeps face & collar unobstructed */}
-          {!portraitFailed ? (
+          {!imgErrors.mountain ? (
+            <motion.img
+              src="/images/hero-mountain-moon.jpg"
+              alt=""
+              aria-hidden="true"
+              loading="eager"
+              decoding="async"
+              onError={() => markImgError("mountain")}
+              style={
+                prefersReducedMotion ? undefined : { y: bgY, scale: bgScale }
+              }
+              className="h-full w-full object-cover object-center will-change-transform"
+            />
+          ) : null}
+
+          <StarryNightBackdrop mode="overlay" />
+
+          {/* Atmospheric top & bottom vignette keeping Navbar and #about seam clean */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#02040B]/45 via-transparent to-[#02040B]" />
+        </div>
+
+        {/* Layer 2: Midground Giant Display Typography Positioned in Open Upper Night Sky */}
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { y: titleY, scale: titleScale, opacity: titleOpacity }
+          }
+          className="pointer-events-none absolute inset-x-0 top-[9.5%] z-10 flex flex-col items-center px-4 text-center will-change-transform sm:top-[10%]"
+        >
+          <div className="mb-5 flex items-center gap-3 sm:mb-7 sm:gap-4">
+            <span
+              aria-hidden="true"
+              className="hero-glint-line hidden h-px w-10 bg-gradient-to-r from-transparent to-cyan-300/80 sm:block"
+            />
+            <p className="text-[10px] font-bold tracking-[0.34em] text-cyan-200/90 uppercase sm:text-xs">
+              {content.welcomeKicker}
+            </p>
+            <span
+              aria-hidden="true"
+              className="hero-glint-line hidden h-px w-10 bg-gradient-to-l from-transparent to-cyan-300/80 sm:block"
+            />
+          </div>
+
+          <h1
+            aria-label={`${content.outlineName} ${content.solidName}`}
+            style={{ perspective: "900px" }}
+            className="flex flex-wrap items-baseline justify-center gap-x-3 pt-1 text-[clamp(1.5rem,5.2vw,4.65rem)] leading-[1.2] font-black tracking-[-0.02em] select-none sm:gap-x-5"
+          >
+            {prefersReducedMotion ? (
+              <>
+                <span aria-hidden="true" className="hero-wordmark-outline">
+                  {content.outlineName}
+                </span>
+                <span aria-hidden="true" className="hero-wordmark-solid">
+                  {content.solidName}
+                </span>
+              </>
+            ) : (
+              <>
+                <motion.span
+                  aria-hidden="true"
+                  style={{ x: outlineX }}
+                  className="hero-wordmark-outline inline-flex items-baseline will-change-transform"
+                >
+                  {outlineChars.map((ch, idx) => (
+                    <motion.span
+                      key={`out-${idx}`}
+                      initial={{ opacity: 0, y: 24, rotateX: -36, filter: "blur(6px)" }}
+                      animate={{ opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)" }}
+                      transition={{
+                        duration: 0.65,
+                        delay: 0.08 + idx * 0.036,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="inline-block will-change-transform"
+                    >
+                      {ch === " " ? "\u00A0" : ch}
+                    </motion.span>
+                  ))}
+                </motion.span>
+
+                <motion.span
+                  aria-hidden="true"
+                  style={{ x: solidX }}
+                  className="hero-wordmark-solid inline-flex items-baseline will-change-transform"
+                >
+                  {solidChars.map((ch, idx) => (
+                    <motion.span
+                      key={`sol-${idx}`}
+                      initial={{ opacity: 0, y: 24, rotateX: -36, filter: "blur(6px)" }}
+                      animate={{ opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)" }}
+                      transition={{
+                        duration: 0.65,
+                        delay: 0.08 + (outlineChars.length + idx) * 0.036,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="inline-block will-change-transform"
+                    >
+                      {ch === " " ? "\u00A0" : ch}
+                    </motion.span>
+                  ))}
+                </motion.span>
+              </>
+            )}
+          </h1>
+        </motion.div>
+
+        {/* Layer 3: Foreground Full-Body Mountaineer Standing on Rocky Ledge */}
+        <div className="relative z-20 -mb-2 flex w-full flex-col items-center sm:-mb-3">
+          {!imgErrors.explorer ? (
             <motion.div
               style={
-                prefersReducedMotion
-                  ? undefined
-                  : { x: portraitX, y: portraitY }
+                prefersReducedMotion ? undefined : { scale: explorerScale }
               }
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center"
+              className="pointer-events-none relative flex justify-center will-change-transform"
             >
-              <motion.img
-                src={content.portraitUrl}
+              <img
+                src="/images/hero-explorer.png"
                 alt={content.portraitAlt}
-                variants={PORTRAIT_REVEAL}
-                initial={prefersReducedMotion ? false : "hidden"}
-                animate="visible"
-                onError={() => setPortraitFailed(true)}
-                className="pointer-events-auto h-[370px] w-auto object-contain grayscale contrast-[1.06] drop-shadow-[0_-10px_28px_var(--neon-glow-cyan)] transition-[filter,transform] duration-500 ease-out group-hover/stage:grayscale-0 sm:h-[470px] lg:h-[545px]"
+                loading="eager"
+                decoding="async"
+                onError={() => markImgError("explorer")}
+                className="h-[44vh] max-h-[415px] w-auto object-contain object-bottom drop-shadow-[0_-4px_22px_rgba(148,197,255,0.18)] sm:h-[49vh] lg:h-[53vh] lg:max-h-[480px]"
               />
             </motion.div>
           ) : null}
 
-          {/* Foreground Display Typography positioned low at lower chest/jacket level */}
-          <h1 className="pointer-events-none relative z-30 mb-[2%] flex w-full items-baseline justify-center gap-2.5 text-center text-[clamp(1.85rem,6.1vw,6.2rem)] leading-[0.94] font-extrabold tracking-[-0.03em] whitespace-nowrap select-none sm:mb-[3%] sm:gap-4 lg:mb-[3.5%]">
-            <motion.span
-              custom={0}
-              variants={HERO_TEXT_VARIANTS}
-              initial={prefersReducedMotion ? false : "hidden"}
-              animate="visible"
-              className="text-outline-neon pointer-events-auto block"
-            >
-              {content.outlineName}
-            </motion.span>
-            <motion.span
-              custom={1}
-              variants={HERO_TEXT_VARIANTS}
-              initial={prefersReducedMotion ? false : "hidden"}
-              animate="visible"
-              className="hero-solid-titan pointer-events-auto block text-[var(--text-primary)] drop-shadow-[0_2px_14px_rgba(242,246,252,0.85)] transition-[filter,text-shadow] duration-300 group-hover/stage:drop-shadow-[0_0_22px_var(--neon-glow-violet)] dark:drop-shadow-[0_4px_20px_rgba(5,7,15,0.9)]"
-            >
-              {content.solidName}
-            </motion.span>
-          </h1>
+          {/* Subtle Rocky Base Shadow Blending into Bottom Horizon */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 bg-gradient-to-t from-[#02040B] via-[#02040B]/70 to-transparent"
+          />
         </div>
 
-        {/* Bottom wings: Role/Pitch/CTAs left & Neon interactive social links right */}
-        <div className="relative z-40 mt-6 grid grid-cols-1 items-end gap-8 lg:-mt-2 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {content.role}
-            </p>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
-              {content.pitch}
-            </p>
+        {/* Layer 4: Foreground Botanical Forest Silhouettes Framing Outer Edges */}
+        {!imgErrors.forestLeft ? (
+          <motion.img
+            src="/images/hero-forest-left.png"
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            decoding="async"
+            onError={() => markImgError("forestLeft")}
+            style={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    x: leftCanopyX,
+                    scale: canopyScale,
+                    transformOrigin: "left bottom",
+                  }
+            }
+            className="pointer-events-none absolute bottom-0 left-0 z-30 hidden h-[100svh] w-[22vw] max-w-[310px] object-cover object-left-bottom opacity-95 will-change-transform sm:block"
+          />
+        ) : null}
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <motion.a
-                href="#projects"
-                whileTap={
-                  prefersReducedMotion ? undefined : { scale: TAP_SCALE }
-                }
-                className="neon-pill-primary inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--ink-solid)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-on-solid)]"
-              >
-                <span>{content.primaryCta}</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </motion.a>
+        {!imgErrors.forestRight ? (
+          <motion.img
+            src="/images/hero-forest-right.png"
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            decoding="async"
+            onError={() => markImgError("forestRight")}
+            style={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    x: rightCanopyX,
+                    scale: canopyScale,
+                    transformOrigin: "right bottom",
+                  }
+            }
+            className="pointer-events-none absolute right-0 bottom-0 z-30 hidden h-[100svh] w-[22vw] max-w-[310px] object-cover object-right-bottom opacity-95 will-change-transform sm:block"
+          />
+        ) : null}
 
-              <motion.a
-                href="/HoVanTruong-CV.pdf"
-                download="HoVanTruong-CV.pdf"
-                onMouseMove={updatePointerVars}
-                whileTap={
-                  prefersReducedMotion ? undefined : { scale: TAP_SCALE }
-                }
-                className="neon-interactive cosmic-glass inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)]"
-              >
-                <Download
-                  className="h-4 w-4 text-[var(--neon-cyan)]"
-                  aria-hidden="true"
-                />
-                <span>{content.secondaryCta}</span>
-              </motion.a>
-            </div>
+        {/* Unified Bottom Obsidian Cliff Seam below Role Pill */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-28 bg-gradient-to-t from-[#02040B] via-[#02040B]/80 to-transparent"
+        />
+
+        {/* Layer 5: Bottom Role Pill & Scroll-Down Guidance */}
+        <motion.div
+          style={prefersReducedMotion ? undefined : { opacity: bottomBarOpacity }}
+          className="relative z-40 mb-7 flex flex-col items-center gap-3 px-4 text-center sm:mb-9"
+        >
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/15 bg-[#070D1F]/80 px-4 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-xl">
+            <span className="h-2 w-2 rounded-full bg-[#22C55E] shadow-[0_0_8px_#22C55E]" />
+            <span className="font-semibold text-white">{content.role}</span>
+            <span className="text-slate-400">·</span>
+            <span className="text-cyan-300">{content.identityBadge}</span>
           </div>
 
-          <ul className="space-y-2 lg:col-span-4 lg:col-start-9">
-            {content.socials.map((social) => {
-              const Icon = getSocialIcon(social.id);
-              return (
-                <li key={social.id}>
-                  <a
-                    href={social.href}
-                    target={social.external ? "_blank" : undefined}
-                    rel={social.external ? "noopener noreferrer" : undefined}
-                    download={social.download}
-                    onMouseMove={updatePointerVars}
-                    className="neon-interactive cosmic-glass group flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-chip)] text-[var(--neon-cyan)]">
-                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                      </span>
-                      <span>{social.label}</span>
-                    </span>
-
-                    <ArrowUpRight
-                      className="h-4 w-4 text-[var(--text-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--neon-cyan)]"
-                      aria-hidden="true"
-                    />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+          <a
+            href="#about"
+            onClick={(event) => {
+              if (onNavigateSection) {
+                event.preventDefault();
+                onNavigateSection("about");
+              }
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-cyan-300"
+          >
+            <span>{content.scrollHint}</span>
+            <ArrowDown
+              aria-hidden="true"
+              className="h-3.5 w-3.5 text-[#00D4FF]"
+            />
+          </a>
+        </motion.div>
       </div>
     </section>
   );

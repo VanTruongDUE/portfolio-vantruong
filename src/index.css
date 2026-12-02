@@ -4,78 +4,61 @@
 @theme {
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-hero: "Unbounded", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
 }
 
 :root {
-  --bg-canvas: #F2F6FC;
-  --bg-surface: rgba(255, 255, 255, 0.80);
-  --bg-card: rgba(255, 255, 255, 0.76);
-  --bg-chip: rgba(6, 182, 212, 0.10);
-  --bg-dark-section: #0B1021;
-  --text-primary: #0B1120;
-  --text-secondary: #3E4C66;
-  --text-muted: #6E7E99;
-  --ink-solid: #0B1120;
+  --surface-dark: #030712;
+  --surface-light: #FFFFFF;
+  --accent-primary: #2563EB;
+  --accent-cyan: #00D4FF;
+  --accent-glow: rgba(37, 99, 235, 0.42);
+  --cyan-glow: rgba(0, 212, 255, 0.42);
+
+  /* Crisp Light-Phase tokens (used by Light Showcase, Ecosystem, CommandPalette, CaseStudyModal) */
+  --bg-canvas: #FFFFFF;
+  --bg-surface: rgba(255, 255, 255, 0.94);
+  --bg-card: rgba(248, 250, 252, 0.94);
+  --bg-chip: rgba(37, 99, 235, 0.09);
+  --bg-dark-section: #030712;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --ink-solid: #0F172A;
   --ink-on-solid: #FFFFFF;
   --border: rgba(15, 23, 42, 0.11);
-  --border-strong: rgba(6, 182, 212, 0.65);
-  --watermark: rgba(14, 116, 144, 0.075);
+  --border-strong: rgba(37, 99, 235, 0.65);
+  --watermark: rgba(37, 99, 235, 0.065);
   --status-dot: #22C55E;
-  --neon-cyan: #06B6D4;
-  --neon-violet: #7C3AED;
-  --neon-glow-cyan: rgba(6, 182, 212, 0.36);
-  --neon-glow-violet: rgba(124, 58, 237, 0.30);
-  --orbit-line: rgba(8, 145, 178, 0.36);
-  --orbit-line-dashed: rgba(124, 58, 237, 0.28);
-  --orbit-core-glow: rgba(6, 182, 212, 0.42);
-  --orbit-node-bg: rgba(255, 255, 255, 0.88);
-  --orbit-node-border: rgba(8, 145, 178, 0.45);
-}
-
-.dark {
-  --bg-canvas: #05070F;
-  --bg-surface: rgba(13, 18, 34, 0.74);
-  --bg-card: rgba(14, 21, 40, 0.68);
-  --bg-chip: rgba(34, 211, 238, 0.10);
-  --bg-dark-section: rgba(6, 9, 20, 0.82);
-  --text-primary: #F4F7FF;
-  --text-secondary: #A5B4CF;
-  --text-muted: #697896;
-  --ink-solid: #F4F7FF;
-  --ink-on-solid: #05070F;
-  --border: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(34, 211, 238, 0.55);
-  --watermark: rgba(165, 180, 207, 0.065);
-  --status-dot: #22C55E;
-  --neon-cyan: #22D3EE;
-  --neon-violet: #A855F7;
-  --neon-glow-cyan: rgba(34, 211, 238, 0.42);
-  --neon-glow-violet: rgba(168, 85, 247, 0.38);
-  --orbit-line: rgba(34, 211, 238, 0.34);
-  --orbit-line-dashed: rgba(147, 255, 254, 0.22);
-  --orbit-core-glow: rgba(34, 211, 238, 0.52);
-  --orbit-node-bg: rgba(14, 22, 46, 0.78);
-  --orbit-node-border: rgba(147, 255, 254, 0.42);
+  --neon-cyan: #2563EB;
+  --neon-violet: #0284C7;
+  --neon-glow-cyan: rgba(37, 99, 235, 0.34);
+  --neon-glow-violet: rgba(0, 212, 255, 0.28);
+  --orbit-line: rgba(37, 99, 235, 0.26);
+  --orbit-line-dashed: rgba(2, 132, 199, 0.24);
+  --orbit-core-glow: rgba(37, 99, 235, 0.44);
+  --orbit-node-bg: rgba(255, 255, 255, 0.96);
+  --orbit-node-border: rgba(37, 99, 235, 0.32);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--bg-canvas);
+    background-color: var(--surface-dark);
     color: var(--text-primary);
     scroll-behavior: smooth;
-    caret-color: var(--neon-cyan);
+    caret-color: var(--accent-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scrollbar-width: thin;
-    scrollbar-color: var(--border-strong) var(--bg-canvas);
+    scrollbar-color: rgba(37, 99, 235, 0.45) #030712;
     scrollbar-gutter: stable;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--bg-canvas);
+    background-color: var(--surface-dark);
     color: var(--text-primary);
     overflow-x: clip;
   }
@@ -99,12 +82,12 @@
   }
 
   ::selection {
-    background-color: var(--neon-cyan);
-    color: #05070F;
+    background-color: #2563EB;
+    color: #FFFFFF;
   }
 
   :focus-visible {
-    outline: 2px solid var(--neon-cyan);
+    outline: 2px solid #00D4FF;
     outline-offset: 3px;
   }
 
@@ -114,71 +97,80 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: var(--bg-canvas);
+    background: #0B1120;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: var(--border);
+    background: rgba(148, 163, 184, 0.42);
     border-radius: 999px;
-    border: 2px solid var(--bg-canvas);
+    border: 2px solid transparent;
+    background-clip: content-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--neon-cyan);
+    background: #2563EB;
+    background-clip: padding-box;
   }
 }
 
 .container-wide {
-  width: min(94vw, 1600px);
+  width: min(94vw, 1440px);
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 2.5vw, 3rem);
-}
-
-.text-outline,
-.text-outline-neon {
-  color: transparent;
-  -webkit-text-stroke: 1.8px var(--neon-cyan);
-  filter: drop-shadow(0 0 14px var(--neon-glow-cyan));
-  transition-property: filter, -webkit-text-stroke-color;
-  transition-duration: 240ms;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.text-outline-neon:hover,
-.text-outline:hover {
-  filter: drop-shadow(0 0 22px var(--neon-glow-cyan)) drop-shadow(0 0 12px var(--neon-glow-violet));
-}
-
-@media (min-width: 1024px) {
-  .text-outline,
-  .text-outline-neon {
-    -webkit-text-stroke: 2.4px var(--neon-cyan);
-  }
-}
-
-.dark .hero-solid-titan {
-  paint-order: stroke fill;
-  -webkit-text-stroke: 5px #05070f;
-  text-shadow: 0 0 24px var(--neon-glow-violet), 0 6px 20px rgba(5, 7, 15, 0.85);
-}
-
-@media (min-width: 768px) {
-  .dark .hero-solid-titan {
-    -webkit-text-stroke: 9px #05070f;
-  }
+  padding-inline: clamp(1.1rem, 2.5vw, 2.75rem);
 }
 
 .cosmic-glass {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
-.neon-interactive {
-  position: relative;
-  overflow: hidden;
-  transition-property: transform, border-color, box-shadow, background-color, color;
-  transition-duration: 220ms;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+.glass-bevel {
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 34px -18px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.folder-3d-stage {
+  perspective: 900px;
+}
+
+.topography-dark {
+  background-color: var(--surface-dark);
+  color: #FFFFFF;
+}
+
+.topography-light {
+  background-color: var(--surface-light);
+  color: #0F172A;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@layer components {
+  .neon-interactive {
+    position: relative;
+    overflow: hidden;
+    transition-property: transform, border-color, box-shadow, background-color, color;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 
 .neon-interactive::before {
@@ -203,8 +195,8 @@
 .neon-interactive:focus-visible {
   border-color: var(--border-strong);
   box-shadow:
-    0 0 0 1px var(--neon-glow-cyan),
-    0 12px 30px -14px var(--neon-glow-cyan),
+    0 0 0 1px var(--border-strong),
+    0 14px 34px -14px var(--neon-glow-cyan),
     0 10px 24px -14px var(--neon-glow-violet);
 }
 
@@ -222,9 +214,9 @@
 .neon-pill-primary:hover,
 .neon-pill-primary:focus-visible {
   box-shadow:
-    0 0 0 1px var(--neon-cyan),
-    0 0 22px -4px var(--neon-glow-cyan),
-    0 0 30px -8px var(--neon-glow-violet);
+    0 0 0 1px var(--accent-primary),
+    0 0 24px -2px var(--accent-glow),
+    0 0 32px -6px var(--cyan-glow);
 }
 
 .tabular-nums {
@@ -237,25 +229,7 @@
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes titan-orbit-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.titan-orbit-spin {
-  transform-origin: center;
-  animation: titan-orbit-spin 42s linear infinite;
-}
-
-.titan-orbit-spin-reverse {
-  transform-origin: center;
-  animation: titan-orbit-spin 58s linear infinite reverse;
-}
-
+/* Orbital Rotation (EcosystemSection) */
 @keyframes ecosystem-spin {
   to {
     transform: rotate(1turn);
@@ -309,62 +283,75 @@
   animation-play-state: paused;
 }
 
-@keyframes aurora-drift {
-  0%,
-  100% {
-    transform: translate3d(-4%, -2%, 0) scale(1);
+/* Spinning 3D Earth core keyframes */
+@keyframes earth-rotate {
+  from {
+    transform: translate3d(0, 0, 0);
   }
-  50% {
-    transform: translate3d(5%, 3%, 0) scale(1.05);
+  to {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-.chapter-aurora-band {
-  position: relative;
-}
-
-.chapter-aurora-band::before {
-  content: "";
-  position: absolute;
-  inset: -6% -8%;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(62% 52% at 22% 45%, rgba(168, 85, 247, 0.14), transparent 70%),
-    radial-gradient(58% 50% at 78% 58%, rgba(20, 184, 166, 0.13), transparent 72%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%);
-  animation: aurora-drift 22s ease-in-out infinite;
+.earth-spin-surface {
+  animation: earth-rotate 28s linear infinite;
   will-change: transform;
 }
 
-:root .chapter-aurora-band::before {
-  background:
-    radial-gradient(62% 52% at 22% 45%, rgba(124, 58, 237, 0.08), transparent 70%),
-    radial-gradient(58% 50% at 78% 58%, rgba(6, 182, 212, 0.09), transparent 72%);
+.earth-spin-clouds {
+  animation: earth-rotate 21s linear infinite;
+  will-change: transform;
 }
 
-.chapter-observatory {
-  position: relative;
+.earth-paused .earth-spin-surface,
+.earth-paused .earth-spin-clouds {
+  animation-play-state: paused;
 }
 
-.chapter-observatory::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(75% 65% at 50% 45%, rgba(14, 116, 144, 0.13), rgba(15, 23, 42, 0.08) 60%, transparent 100%),
-    repeating-radial-gradient(circle at 50% 50%, transparent 0 118px, rgba(34, 211, 238, 0.055) 118px 119px);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+/* Hide scrollbars nicely for horizontal Showcase carousel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-:root .chapter-observatory::before {
-  background:
-    radial-gradient(75% 65% at 50% 45%, rgba(6, 182, 212, 0.08), rgba(15, 23, 42, 0.03) 60%, transparent 100%),
-    repeating-radial-gradient(circle at 50% 50%, transparent 0 118px, rgba(8, 145, 178, 0.06) 118px 119px);
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hero-wordmark-outline {
+  font-family: var(--font-hero);
+  color: #061024;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px rgba(224, 242, 254, 0.95);
+  text-shadow: 0 0 22px rgba(186, 230, 253, 0.42);
+}
+
+@media (max-width: 639px) {
+  .hero-wordmark-outline {
+    -webkit-text-stroke: 2.2px rgba(224, 242, 254, 0.95);
+  }
+}
+
+.hero-wordmark-solid {
+  font-family: var(--font-hero);
+  color: #38BDF8;
+  text-shadow:
+    0 0 26px rgba(56, 189, 248, 0.55),
+    0 0 58px rgba(37, 99, 235, 0.36);
+}
+
+@keyframes hero-glint {
+  0%,
+  100% {
+    opacity: 0.38;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.hero-glint-line {
+  animation: hero-glint 4.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -375,16 +362,8 @@
   .transition-interactive,
   .neon-interactive,
   .neon-interactive::before,
-  .neon-pill-primary,
-  .text-outline,
-  .text-outline-neon {
+  .neon-pill-primary {
     transition-duration: 0.01ms;
-  }
-
-  .titan-orbit-spin,
-  .titan-orbit-spin-reverse,
-  .chapter-aurora-band::before {
-    animation: none;
   }
 
   .orbit-spin-cw,
@@ -392,7 +371,10 @@
   .orbit-spin-ccw,
   .orbit-counter-cw,
   .orbit-particles-cw,
-  .orbit-particles-ccw {
+  .orbit-particles-ccw,
+  .earth-spin-surface,
+  .earth-spin-clouds,
+  .hero-glint-line {
     animation: none !important;
   }
 }

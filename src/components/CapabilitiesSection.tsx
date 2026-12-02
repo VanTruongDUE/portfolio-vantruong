@@ -1,18 +1,16 @@
-import { useRef, useState, type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
-  useScroll,
-  useTransform,
 } from "motion/react";
 import { ArrowUpRight, X } from "lucide-react";
 import type { Language, LocaleContent } from "../data/portfolio";
 import {
   CAPABILITY_ROW_VARIANTS,
-  SECTION_HEADING_WIPE,
   VIEWPORT_ONCE,
 } from "../lib/motion-tokens";
+import { KineticSectionHeading } from "./KineticSectionHeading";
 
 interface CapabilitiesSectionProps {
   content: LocaleContent["capabilities"];
@@ -33,14 +31,7 @@ export function CapabilitiesSection({
     content.items[0]?.id ?? null
   );
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  const watermarkX = useTransform(scrollYProgress, [0, 1], [-24, 24]);
 
   function markImageFailed(src: string) {
     setFailedImages((prev) => ({ ...prev, [src]: true }));
@@ -48,7 +39,6 @@ export function CapabilitiesSection({
 
   return (
     <section
-      ref={sectionRef}
       id="capabilities"
       className="chapter-aurora-band relative scroll-mt-20 overflow-x-clip pt-8 pb-14 sm:pt-10 sm:pb-20"
     >
@@ -92,24 +82,13 @@ export function CapabilitiesSection({
       </svg>
 
       <div className="container-wide relative z-10">
-        <div className="relative mb-7 sm:mb-10">
-          <motion.p
-            aria-hidden="true"
-            style={prefersReducedMotion ? undefined : { x: watermarkX }}
-            className="text-[clamp(3.5rem,11vw,8rem)] leading-none font-extrabold tracking-tight text-[var(--watermark)] select-none"
-          >
-            {content.watermark}
-          </motion.p>
-          <motion.h2
-            variants={SECTION_HEADING_WIPE}
-            initial={prefersReducedMotion ? false : "hidden"}
-            whileInView="visible"
-            viewport={VIEWPORT_ONCE}
-            className="-mt-4 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:-mt-7 sm:text-4xl"
-          >
-            {content.sectionTitle}
-          </motion.h2>
-        </div>
+        <KineticSectionHeading
+          watermark={content.watermark}
+          title={content.sectionTitle}
+          align="left"
+          variant="from-left"
+          className="mb-7 sm:mb-10"
+        />
 
         <div className="border-t border-[var(--border)]">
           {content.items.map((item, index) => {
@@ -129,7 +108,7 @@ export function CapabilitiesSection({
                 <div
                   className={
                     isOpen
-                      ? "cosmic-glass my-3 rounded-2xl border border-[var(--border-strong)] bg-[#0E1528]/90 text-[#F4F7FF] shadow-[0_0_32px_-12px_var(--neon-glow-cyan)] transition-colors duration-200"
+                      ? "cosmic-glass glass-bevel my-3 rounded-2xl border border-[var(--border-strong)] bg-[#0E1528]/90 text-[#F4F7FF] shadow-[0_0_32px_-12px_var(--neon-glow-cyan)] transition-colors duration-200"
                       : "rounded-xl transition-colors duration-200"
                   }
                 >
