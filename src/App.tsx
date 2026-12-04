@@ -97,6 +97,7 @@ function PortfolioShell() {
   );
   const [hasLoadedModal, setHasLoadedModal] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [isCredentialPreviewOpen, setIsCredentialPreviewOpen] = useState(false);
   const [hasLoadedPalette, setHasLoadedPalette] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string>("home");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -112,7 +113,7 @@ function PortfolioShell() {
         null)
       : null;
 
-  const isOverlayOpen = Boolean(selectedProjectId || isPaletteOpen);
+  const isOverlayOpen = Boolean(selectedProjectId || isPaletteOpen || isCredentialPreviewOpen);
   const isLightSurface =
     activeSectionId === "portfolio" ||
     activeSectionId === "ecosystem" ||
@@ -265,32 +266,45 @@ function PortfolioShell() {
     }, 2600);
   }, []);
 
-  const handleNavigateSection = useCallback(
-    (sectionId: string) => {
-      if (sectionId === "home" || sectionId === "top") {
-        if (lenisRef.current && !prefersReducedMotion) {
-          lenisRef.current.scrollTo(0);
-        } else {
-          window.scrollTo({
-            top: 0,
-            behavior: prefersReducedMotion ? "auto" : "smooth",
-          });
-        }
-        return;
-      }
-
-      const target = document.getElementById(sectionId);
-      if (!target) return;
-
+  const handleScrollTo = useCallback(
+    (top: number | (() => number), immediate = false) => {
       if (lenisRef.current && !prefersReducedMotion) {
-        lenisRef.current.scrollTo(target, { offset: -16 });
+        const lenis = lenisRef.current;
+        lenis.start();
+        // Focus or native scrolling may have moved the page since Lenis last updated.
+        lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+        lenis.scrollTo(typeof top === "function" ? top() : top, {
+          immediate,
+          force: true,
+          onComplete: typeof top === "function" ? () => {
+            // Fonts can reflow earlier sections while navigation is animating.
+            const finalTop = top();
+            if (Math.abs(window.scrollY - finalTop) > 2) {
+              lenis.scrollTo(finalTop, { immediate: true, force: true });
+            }
+          } : undefined,
+        });
       } else {
-        target.scrollIntoView({
-          behavior: prefersReducedMotion ? "auto" : "smooth",
+        window.scrollTo({
+          top: typeof top === "function" ? top() : top,
+          behavior: prefersReducedMotion || immediate ? "instant" : "smooth",
         });
       }
     },
     [prefersReducedMotion]
+  );
+
+  const handleNavigateSection = useCallback(
+    (sectionId: string) => {
+      if (sectionId === "home" || sectionId === "top") {
+        handleScrollTo(0);
+        return;
+      }
+      const target = document.getElementById(sectionId);
+      if (!target) return;
+      handleScrollTo(() => target.getBoundingClientRect().top + window.scrollY - 16);
+    },
+    [handleScrollTo]
   );
 
   const handleSelectFolder = useCallback(
@@ -366,6 +380,8 @@ function PortfolioShell() {
             activeTab={activeShowcaseTab}
             onTabChange={setActiveShowcaseTab}
             onSelectProject={handleSelectProject}
+            onScrollTo={handleScrollTo}
+            onPreviewOpenChange={setIsCredentialPreviewOpen}
           />
           <EcosystemSection
             content={content.ecosystem}

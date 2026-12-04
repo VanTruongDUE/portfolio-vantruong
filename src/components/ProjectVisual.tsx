@@ -150,7 +150,7 @@ export function ProjectVisual({
           src={project.imageUrl}
           alt={project.imageAlt ?? project.title}
           sizes={sizes}
-          loading="eager"
+          loading="lazy"
           decoding="async"
           onError={() => setFailedSrc(project.imageUrl ?? null)}
           className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"

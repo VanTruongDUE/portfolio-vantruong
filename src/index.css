@@ -376,6 +376,7 @@ html.lenis body {
   inset: -4px auto auto -4px;
   width: 9px;
   height: 9px;
+  transform: scale(var(--meteor-depth, 1));
   border-radius: 50%;
   background: radial-gradient(circle, #FFFFFF 0%, rgba(186, 230, 253, 0.75) 24%, transparent 72%);
 }

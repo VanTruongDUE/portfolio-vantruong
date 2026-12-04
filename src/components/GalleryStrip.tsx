@@ -52,7 +52,7 @@ export function GalleryStrip({ content }: GalleryStripProps) {
                 <img
                   src={item.src}
                   alt={item.alt}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   className="h-full w-full object-cover object-top"
                 />

@@ -194,7 +194,7 @@ export function AboutSection({
         </div>
 
         {/* 2B. Dual Vertical Numbered Timeline (Education | Experience & Activities) */}
-        <div className="mt-20 grid grid-cols-1 gap-10 lg:mt-24 lg:grid-cols-2 lg:gap-12">
+        <div className="mt-20 grid grid-cols-1 items-start gap-10 lg:mt-24 lg:grid-cols-2 lg:gap-12">
           {/* Education Column */}
           <div>
             <div className="mb-6 flex items-center gap-2.5">
@@ -262,8 +262,8 @@ export function AboutSection({
           {/* Experience & Activities Column */}
           <div>
             <div className="mb-6 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/35 bg-[#2563EB]/20 text-[#00D4FF]">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-400/35 bg-[#2563EB]/20 text-[#00D4FF]">
                   <Briefcase className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <h3 className="text-xl font-bold text-white">
@@ -274,24 +274,31 @@ export function AboutSection({
               {timeline.experience.length > 3 ? (
                 <button
                   type="button"
+                  aria-expanded={showAllExp}
+                  aria-controls="experience-timeline"
                   onClick={() => setShowAllExp((prev) => !prev)}
                   className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-cyan-300 transition-colors hover:border-cyan-400/60 hover:bg-white/10"
                 >
-                  <span>
-                    {showAllExp
-                      ? timeline.showLessLabel
-                      : timeline.showMoreLabel}
+                  <span className="grid">
+                    <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+                      {timeline.showMoreLabel}
+                    </span>
+                    <span className="col-start-1 row-start-1">
+                      {showAllExp
+                        ? timeline.showLessLabel
+                        : timeline.showMoreLabel}
+                    </span>
                   </span>
                   {showAllExp ? (
-                    <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   ) : (
-                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   )}
                 </button>
               ) : null}
             </div>
 
-            <div className="relative space-y-4 border-l border-white/15 pl-6">
+            <div id="experience-timeline" className="relative space-y-4 border-l border-white/15 pl-6">
               {visibleExperience.map((entry) => {
                 const isActive = activeExpId === entry.id;
                 return (

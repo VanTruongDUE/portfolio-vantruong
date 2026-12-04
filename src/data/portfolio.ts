@@ -442,7 +442,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
     hero: {
       outlineName: "HỒ VĂN",
       solidName: "TRƯỜNG",
-      portraitUrl: "/images/portrait.png",
+      portraitUrl: "/images/portrait.webp",
       portraitAlt: "Chân dung Hồ Văn Trường",
       identityBadge: "DUE · MIS · GPA 3.70 · Đà Nẵng, VN",
       welcomeKicker: "CHÀO MỪNG ĐẾN VỚI PORTFOLIO CỦA",
@@ -630,7 +630,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           ],
           githubUrl: "https://github.com/VanTruongDUE/50K212.02.3007",
           liveUrl: "https://v5-marketing.vercel.app",
-          imageUrl: "/images/v5si.png",
+          imageUrl: "/images/v5si.webp",
           imageAlt: "Giao diện web V5SI quản lý tìm kiếm và tiếp cận khách hàng B2B",
           caseStudy: {
             problem:
@@ -672,7 +672,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           ],
           githubUrl: "https://github.com/VanTruongDUE/QLQTKD.02.50K21.2",
           liveUrl: "https://qlqtkd-02-50-k21-2.vercel.app",
-          imageUrl: "/images/starlight.png",
+          imageUrl: "/images/starlight.webp",
           imageAlt: "Giao diện web Starlight Cinema đặt vé và chọn suất chiếu",
           caseStudy: {
             problem:
@@ -715,7 +715,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           ],
           githubUrl: "https://github.com/VanTruongDUE/techtonic-heritage-room",
           liveUrl: "https://phongtruyenthong-techtonic.vercel.app",
-          imageUrl: "/images/heritage-room.png",
+          imageUrl: "/images/heritage-room.webp",
           imageAlt: "Không gian 3D của Phòng Truyền Thống CLB TechTonic",
           caseStudy: {
             problem:
@@ -756,7 +756,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           ],
           githubUrl: "https://github.com/Doanh-Dinh-7/techtonic-website",
           liveUrl: "https://techtonic-club.id.vn",
-          imageUrl: "/images/techtonic-web.png",
+          imageUrl: "/images/techtonic-web.webp",
           imageAlt: "Trang chủ Website Chính Thức CLB TechTonic V2.0",
           caseStudy: {
             problem:
@@ -794,7 +794,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
             "SQL Server (T-SQL)",
           ],
           githubUrl: "https://github.com/VanTruongDUE/QTCSDL_R5",
-          imageUrl: "/images/tasoha.png",
+          imageUrl: "/images/tasoha.webp",
           imageAlt: "Hệ thống quản lý quán cà phê TASOHA POS và Web Dashboard",
           caseStudy: {
             problem:
@@ -829,7 +829,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           githubUrl:
             "https://github.com/VanTruongDUE/VanTruongDUE-MiniGame-LivePuzzle",
           liveUrl: "https://van-truong-due-mini-game-live-puzzl.vercel.app",
-          imageUrl: "/images/live-puzzle.png",
+          imageUrl: "/images/live-puzzle.webp",
           imageAlt: "Giao diện MiniGame LivePuzzle chạy trên trình duyệt",
           caseStudy: {
             problem:
@@ -1142,7 +1142,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "2024 – Hiện nay",
           detail:
             "Điều phối, thiết kế và quản lý các dự án CNTT của CLB: Website TechTonic V2.0, Phòng Truyền Thống 3D, sàn TMĐT TechShop và MiniGame LivePuzzle.",
-          previewImage: "/images/techtonic-web.png",
+          previewImage: "/images/techtonic-web.webp",
           previewTag: "TECHTONIC LEAD",
         },
         {
@@ -1152,7 +1152,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "Thi đấu TP. Hồ Chí Minh",
           detail:
             "Thành viên đội tuyển Olympic Tin học Sinh viên Việt Nam của DUE và đội tuyển ICPC thi đấu tại TP. Hồ Chí Minh.",
-          previewImage: "/images/journey-olympic.png",
+          previewImage: "/images/journey-olympic.webp",
           previewTag: "OLYMPIC & ICPC",
         },
         {
@@ -1162,7 +1162,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "2024 – Hiện tại",
           detail:
             "Danh hiệu Sinh viên Xuất Sắc 2 năm (2024–2025, 2025–2026) và Học bổng Khuyến khích Học tập DUE các kỳ HK1 năm 1 (2024), HK2 năm 1 (2025), HK2 năm 2 (2026).",
-          previewImage: "/images/journey-due.png",
+          previewImage: "/images/journey-due.webp",
           previewTag: "GPA 3.70 · DUE MIS",
         },
         {
@@ -1172,7 +1172,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "2024 – 2027",
           detail:
             "Chứng nhận tham gia cuộc thi STARAWARD; chứng chỉ Tiếng Anh VSTEP B1 (2025–2027) và TOEIC 2 kỹ năng 550 (2024–2026).",
-          previewImage: "/images/journey-certs.png",
+          previewImage: "/images/journey-certs.webp",
           previewTag: "VSTEP B1 · TOEIC 550",
         },
       ],
@@ -1299,10 +1299,10 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
         ctaLabel: "Xem tất cả Dự án",
         targetTab: "projects",
         previewImages: [
-          "/images/v5si.png",
-          "/images/starlight.png",
-          "/images/heritage-room.png",
-          "/images/tasoha.png",
+          "/images/v5si.webp",
+          "/images/starlight.webp",
+          "/images/heritage-room.webp",
+          "/images/tasoha.webp",
         ],
       },
       {
@@ -1332,7 +1332,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           "/images/award-svxs-2526.jpg",
           "/images/award-svxs-2425.jpg",
           "/images/award-scholarships.jpg",
-          "/images/journey-olympic.png",
+          "/images/journey-olympic.webp",
         ],
       },
     ],
@@ -1430,7 +1430,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "Đội tuyển Học thuật",
           summary:
             "Thành viên đội tuyển Olympic Tin học Sinh viên Việt Nam và đội ICPC đại diện DUE tham gia tranh tài tại TP.HCM.",
-          imageUrl: "/images/journey-olympic.png",
+          imageUrl: "/images/journey-olympic.webp",
           badge: "OLYMPIC & ICPC",
         },
         {
@@ -1440,7 +1440,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "2024 – Hiện nay",
           summary:
             "Điều phối kỹ thuật, dẫn dắt triển khai các sản phẩm Web V2.0, Phòng Truyền Thống 3D và trò chơi tương tác cho CLB.",
-          imageUrl: "/images/techtonic-web.png",
+          imageUrl: "/images/techtonic-web.webp",
           badge: "TECHTONIC LEAD",
         },
       ],
@@ -1451,35 +1451,35 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
       items: [
         {
           id: "gal-techtonic",
-          src: "/images/techtonic-web.png",
+          src: "/images/techtonic-web.webp",
           alt: "Website chính thức CLB TechTonic V2.0",
           caption: "CLB TechTonic V2.0 · Trưởng Ban Chuyên Môn",
           rotateDeg: -5,
         },
         {
           id: "gal-olympic",
-          src: "/images/journey-olympic.png",
+          src: "/images/journey-olympic.webp",
           alt: "Đội tuyển Olympic Tin học & ICPC DUE",
           caption: "Olympic Tin học & ICPC tại TP.HCM",
           rotateDeg: 4,
         },
         {
           id: "gal-v5si",
-          src: "/images/v5si.png",
+          src: "/images/v5si.webp",
           alt: "Hệ thống V5SI B2B Lead Discovery",
           caption: "V5SI B2B · Hồ sơ BA & Full-stack",
           rotateDeg: -3,
         },
         {
           id: "gal-heritage",
-          src: "/images/heritage-room.png",
+          src: "/images/heritage-room.webp",
           alt: "Phòng Truyền Thống 3D TechTonic",
           caption: "Phòng Truyền Thống 3D (Three.js + Rapier)",
           rotateDeg: 5,
         },
         {
           id: "gal-due",
-          src: "/images/journey-due.png",
+          src: "/images/journey-due.webp",
           alt: "Thành tích học tập DUE MIS",
           caption: "DUE MIS · GPA 3.70 & 3× Học bổng",
           rotateDeg: -4,
@@ -1542,7 +1542,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
     hero: {
       outlineName: "HỒ VĂN",
       solidName: "TRƯỜNG",
-      portraitUrl: "/images/portrait.png",
+      portraitUrl: "/images/portrait.webp",
       portraitAlt: "Portrait of Ho Van Truong",
       identityBadge: "DUE · MIS · GPA 3.70 · Da Nang, VN",
       welcomeKicker: "WELCOME TO THE PORTFOLIO OF",
@@ -1730,7 +1730,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           ],
           githubUrl: "https://github.com/VanTruongDUE/50K212.02.3007",
           liveUrl: "https://v5-marketing.vercel.app",
-          imageUrl: "/images/v5si.png",
+          imageUrl: "/images/v5si.webp",
           imageAlt: "V5SI web application for B2B lead search and outreach",
           caseStudy: {
             problem:
@@ -1772,7 +1772,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           ],
           githubUrl: "https://github.com/VanTruongDUE/QLQTKD.02.50K21.2",
           liveUrl: "https://qlqtkd-02-50-k21-2.vercel.app",
-          imageUrl: "/images/starlight.png",
+          imageUrl: "/images/starlight.webp",
           imageAlt: "Starlight Cinema web interface for showtimes and seat booking",
           caseStudy: {
             problem:
@@ -1815,7 +1815,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           ],
           githubUrl: "https://github.com/VanTruongDUE/techtonic-heritage-room",
           liveUrl: "https://phongtruyenthong-techtonic.vercel.app",
-          imageUrl: "/images/heritage-room.png",
+          imageUrl: "/images/heritage-room.webp",
           imageAlt: "3D gallery inside TechTonic Heritage Room",
           caseStudy: {
             problem:
@@ -1856,7 +1856,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           ],
           githubUrl: "https://github.com/Doanh-Dinh-7/techtonic-website",
           liveUrl: "https://techtonic-club.id.vn",
-          imageUrl: "/images/techtonic-web.png",
+          imageUrl: "/images/techtonic-web.webp",
           imageAlt: "TechTonic Club V2.0 official website homepage",
           caseStudy: {
             problem:
@@ -1894,7 +1894,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
             "SQL Server (T-SQL)",
           ],
           githubUrl: "https://github.com/VanTruongDUE/QTCSDL_R5",
-          imageUrl: "/images/tasoha.png",
+          imageUrl: "/images/tasoha.webp",
           imageAlt: "TASOHA Coffee POS Desktop and ASP.NET Core Web Dashboard",
           caseStudy: {
             problem:
@@ -1929,7 +1929,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           githubUrl:
             "https://github.com/VanTruongDUE/VanTruongDUE-MiniGame-LivePuzzle",
           liveUrl: "https://van-truong-due-mini-game-live-puzzl.vercel.app",
-          imageUrl: "/images/live-puzzle.png",
+          imageUrl: "/images/live-puzzle.webp",
           imageAlt: "LivePuzzle browser mini-game interface",
           caseStudy: {
             problem:
@@ -2242,7 +2242,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "2024 – Present",
           detail:
             "Coordinating, designing, and managing club IT projects including TechTonic Website V2.0, Heritage Room 3D, TechShop e-commerce, and MiniGame LivePuzzle.",
-          previewImage: "/images/techtonic-web.png",
+          previewImage: "/images/techtonic-web.webp",
           previewTag: "TECHTONIC LEAD",
         },
         {
@@ -2252,7 +2252,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "Ho Chi Minh City",
           detail:
             "Member of DUE's Vietnam Student Informatics Olympiad and ICPC representative teams competing in Ho Chi Minh City.",
-          previewImage: "/images/journey-olympic.png",
+          previewImage: "/images/journey-olympic.webp",
           previewTag: "OLYMPIC & ICPC",
         },
         {
@@ -2262,7 +2262,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "2024 – Present",
           detail:
             "Excellent Student Award for 2024–2025 and 2025–2026; DUE Academic Encouragement Scholarship in Sem 1 Year 1 (2024), Sem 2 Year 1 (2025), and Sem 2 Year 2 (2026).",
-          previewImage: "/images/journey-due.png",
+          previewImage: "/images/journey-due.webp",
           previewTag: "3.70 GPA · DUE MIS",
         },
         {
@@ -2272,7 +2272,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "2024 – 2027",
           detail:
             "STARAWARD participation certificate; VSTEP B1 English certificate (2025–2027) and TOEIC Listening & Reading 550 (2024–2026).",
-          previewImage: "/images/journey-certs.png",
+          previewImage: "/images/journey-certs.webp",
           previewTag: "VSTEP B1 · TOEIC 550",
         },
       ],
@@ -2399,10 +2399,10 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
         ctaLabel: "Open All Projects",
         targetTab: "projects",
         previewImages: [
-          "/images/v5si.png",
-          "/images/starlight.png",
-          "/images/heritage-room.png",
-          "/images/tasoha.png",
+          "/images/v5si.webp",
+          "/images/starlight.webp",
+          "/images/heritage-room.webp",
+          "/images/tasoha.webp",
         ],
       },
       {
@@ -2432,7 +2432,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           "/images/award-svxs-2526.jpg",
           "/images/award-svxs-2425.jpg",
           "/images/award-scholarships.jpg",
-          "/images/journey-olympic.png",
+          "/images/journey-olympic.webp",
         ],
       },
     ],
@@ -2530,7 +2530,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "Competitive Team",
           summary:
             "Representative member of DUE's Vietnam Student Informatics Olympiad and ICPC algorithmic programming teams in HCMC.",
-          imageUrl: "/images/journey-olympic.png",
+          imageUrl: "/images/journey-olympic.webp",
           badge: "OLYMPIC & ICPC",
         },
         {
@@ -2540,7 +2540,7 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
           period: "2024 – Present",
           summary:
             "Technical lead coordinating architecture and launches for TechTonic Website V2.0, Heritage Room 3D, and interactive web projects.",
-          imageUrl: "/images/techtonic-web.png",
+          imageUrl: "/images/techtonic-web.webp",
           badge: "TECHTONIC LEAD",
         },
       ],
@@ -2551,35 +2551,35 @@ export const PORTFOLIO_DATA: Record<Language, LocaleContent> = {
       items: [
         {
           id: "gal-techtonic",
-          src: "/images/techtonic-web.png",
+          src: "/images/techtonic-web.webp",
           alt: "TechTonic Official Website V2.0",
           caption: "TechTonic V2.0 · Head of Technical",
           rotateDeg: -5,
         },
         {
           id: "gal-olympic",
-          src: "/images/journey-olympic.png",
+          src: "/images/journey-olympic.webp",
           alt: "DUE Informatics Olympiad & ICPC Team",
           caption: "Informatics Olympiad & ICPC in HCMC",
           rotateDeg: 4,
         },
         {
           id: "gal-v5si",
-          src: "/images/v5si.png",
+          src: "/images/v5si.webp",
           alt: "V5SI B2B Lead Discovery Platform",
           caption: "V5SI B2B · BA Docs & Full-stack",
           rotateDeg: -3,
         },
         {
           id: "gal-heritage",
-          src: "/images/heritage-room.png",
+          src: "/images/heritage-room.webp",
           alt: "TechTonic Heritage Room 3D",
           caption: "Heritage Room 3D (Three.js + Rapier)",
           rotateDeg: 5,
         },
         {
           id: "gal-due",
-          src: "/images/journey-due.png",
+          src: "/images/journey-due.webp",
           alt: "DUE MIS Honors & Scholarships",
           caption: "DUE MIS · 3.70 GPA & 3× Scholarships",
           rotateDeg: -4,

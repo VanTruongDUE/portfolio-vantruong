@@ -79,6 +79,7 @@ export function Hero({ content, onNavigateSection }: HeroProps) {
           {!imgErrors.mountain ? (
             <motion.img
               src="/images/hero-mountain-moon.jpg"
+              fetchPriority="high"
               alt=""
               aria-hidden="true"
               loading="eager"
@@ -194,7 +195,7 @@ export function Hero({ content, onNavigateSection }: HeroProps) {
               className="pointer-events-none relative flex justify-center will-change-transform"
             >
               <img
-                src="/images/hero-explorer-lantern.png"
+                src="/images/hero-explorer-lantern.webp"
                 alt={content.portraitAlt}
                 loading="eager"
                 decoding="async"
@@ -233,10 +234,10 @@ export function Hero({ content, onNavigateSection }: HeroProps) {
         {/* Layer 4: Foreground Botanical Forest Silhouettes Framing Outer Edges */}
         {!imgErrors.forestLeft ? (
           <motion.img
-            src="/images/hero-forest-left.png"
+            src="/images/hero-forest-left.webp"
             alt=""
             aria-hidden="true"
-            loading="eager"
+            loading="lazy"
             decoding="async"
             onError={() => markImgError("forestLeft")}
             style={
@@ -254,10 +255,10 @@ export function Hero({ content, onNavigateSection }: HeroProps) {
 
         {!imgErrors.forestRight ? (
           <motion.img
-            src="/images/hero-forest-right.png"
+            src="/images/hero-forest-right.webp"
             alt=""
             aria-hidden="true"
-            loading="eager"
+            loading="lazy"
             decoding="async"
             onError={() => markImgError("forestRight")}
             style={

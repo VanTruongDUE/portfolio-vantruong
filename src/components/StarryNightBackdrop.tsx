@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { animate, useReducedMotion } from "motion/react";
-import { METEOR_MOTION } from "../lib/motion-tokens";
+import { useReducedMotion } from "motion/react";
+import { METEOR_MOTION, STARFIELD_FRAME_INTERVAL_MS } from "../lib/motion-tokens";
 
 export interface StarryNightBackdropProps {
   mode?: "full" | "overlay";
@@ -83,8 +83,9 @@ export function StarryNightBackdrop({
     let height = 0;
     let rafId: number | null = null;
     let isVisible = false;
+    let lastDrawMs = 0;
     let meteorTimer: number | null = null;
-    const activeMeteors = new Map<HTMLSpanElement, () => void>();
+    const activeMeteors = new Set<HTMLSpanElement>();
 
     const randomBetween = ([min, max]: readonly [number, number]) =>
       min + Math.random() * (max - min);
@@ -94,62 +95,85 @@ export function StarryNightBackdrop({
         window.clearTimeout(meteorTimer);
         meteorTimer = null;
       }
-      activeMeteors.forEach((stop, meteor) => {
-        stop();
+      activeMeteors.forEach((meteor) => {
+        meteor.getAnimations({ subtree: true }).forEach((flight) => flight.cancel());
         meteor.remove();
       });
       activeMeteors.clear();
     };
 
-    const scheduleMeteor = (first = false) => {
+    const scheduleMeteor = () => {
       if (prefersReducedMotion || !isVisible || document.hidden) return;
+      // Exponential waits allow close arrivals and quiet gaps, without a repeating beat.
+      const delayMs = Math.max(METEOR_MOTION.minimumIntervalMs,
+        -Math.log(1 - Math.random()) * METEOR_MOTION.meanIntervalMs);
       meteorTimer = window.setTimeout(() => {
         meteorTimer = null;
         const layer = meteorLayerRef.current;
         if (!layer || !isVisible || document.hidden) return;
+        if (activeMeteors.size >= METEOR_MOTION.maxConcurrent) {
+          scheduleMeteor();
+          return;
+        }
 
         // Use the visible slice even when the About background spans several screens.
         const rect = container.getBoundingClientRect();
         const visibleTop = Math.max(0, -rect.top);
         const visibleHeight = Math.min(rect.bottom, window.innerHeight) -
           Math.max(rect.top, 0);
-        if (visibleHeight <= 0) return;
-
-        const [minCount, maxCount] = METEOR_MOTION.batchCount;
-        const count = minCount + Math.floor(Math.random() * (maxCount - minCount + 1));
-        const stagger = randomBetween(METEOR_MOTION.stagger);
-        for (let index = 0; index < count; index++) {
-          const angle = randomBetween(METEOR_MOTION.angleDegrees);
-          const distance = Math.min(width * 0.8, randomBetween(METEOR_MOTION.travelDistance));
-          const trailLength = Math.min(width * 0.5, randomBetween(METEOR_MOTION.trailLength));
-          const meteor = document.createElement("span");
-          meteor.className = "sky-meteor";
-          meteor.style.left = `${width * (0.35 + Math.random() * 0.55)}px`;
-          meteor.style.top = `${visibleTop + visibleHeight * (0.08 + Math.random() * 0.28)}px`;
-          const trail = document.createElement("span");
-          trail.className = "sky-meteor-trail";
-          trail.style.width = `${trailLength}px`;
-          trail.style.transform = `rotate(${-angle}deg)`;
-          meteor.appendChild(trail);
-          layer.appendChild(meteor);
-
-          const flight = animate(meteor, {
-            x: [0, -distance],
-            y: [0, distance * Math.tan(angle * Math.PI / 180)],
-            opacity: [0, 0.95, 0.8, 0],
-          }, {
-            duration: randomBetween(METEOR_MOTION.duration),
-            delay: index * stagger,
-            ease: "linear",
-            onComplete: () => {
-              meteor.remove();
-              activeMeteors.delete(meteor);
-            },
-          });
-          activeMeteors.set(meteor, () => flight.stop());
+        if (visibleHeight <= 0) {
+          scheduleMeteor();
+          return;
         }
+
+        const depth = randomBetween(METEOR_MOTION.depth);
+        const angle = randomBetween(METEOR_MOTION.angleDegrees);
+        const radians = angle * Math.PI / 180;
+        const direction = Math.random() < 0.5 ? -1 : 1;
+        const startY = visibleHeight * (0.04 + Math.random() * (mode === "overlay" ? 0.4 : 0.65));
+        const distance = Math.min(
+          width * 0.85,
+          randomBetween(METEOR_MOTION.travelDistance),
+          (visibleHeight * (mode === "overlay" ? 0.68 : 0.95) - startY) / Math.sin(radians)
+        );
+        const travelX = direction * distance * Math.cos(radians);
+        const travelY = distance * Math.sin(radians);
+        const duration = randomBetween(METEOR_MOTION.duration) * 1000;
+        const brightness = 0.35 + depth * 0.6;
+        const meteor = document.createElement("span");
+        meteor.className = "sky-meteor";
+        meteor.style.setProperty("--meteor-depth", String(depth));
+        meteor.style.left = `${width * (0.05 + Math.random() * 0.9)}px`;
+        meteor.style.top = `${visibleTop + startY}px`;
+        const trail = document.createElement("span");
+        trail.className = "sky-meteor-trail";
+        trail.style.width = `${Math.min(width * 0.5, randomBetween(METEOR_MOTION.trailLength) * depth)}px`;
+        trail.style.height = `${0.7 + depth * 1.4}px`;
+        const rotation = direction < 0 ? -angle : 180 + angle;
+        trail.style.transform = `rotate(${rotation}deg)`;
+        meteor.appendChild(trail);
+        layer.appendChild(meteor);
+
+        const flight = meteor.animate([
+          { offset: 0, opacity: 0 },
+          { offset: 0.12, opacity: brightness },
+          { offset: 0.65, opacity: brightness * 0.65 },
+          { offset: 1, opacity: 0 },
+        ].map(({ offset, opacity }) => ({
+          offset,
+          opacity,
+          transform: `translate3d(${travelX * offset}px, ${travelY * offset}px, 0)`,
+        })), { duration, easing: "linear", fill: "both" });
+        trail.animate({
+          transform: [0.15, 1, 0.8, 0].map((scale) => `rotate(${rotation}deg) scaleX(${scale})`),
+        }, { duration, easing: "linear", fill: "both" });
+        flight.onfinish = () => {
+          meteor.remove();
+          activeMeteors.delete(meteor);
+        };
+        activeMeteors.add(meteor);
         scheduleMeteor();
-      }, randomBetween(first ? METEOR_MOTION.firstDelayMs : METEOR_MOTION.intervalMs));
+      }, delayMs);
     };
 
     const resize = () => {
@@ -204,7 +228,12 @@ export function StarryNightBackdrop({
         rafId = null;
         return;
       }
-      drawFrame(nowMs * 0.001);
+      // Slow twinkling does not need a full canvas redraw at 120–240 Hz.
+      const elapsedMs = nowMs - lastDrawMs;
+      if (elapsedMs >= STARFIELD_FRAME_INTERVAL_MS) {
+        drawFrame(nowMs * 0.001);
+        lastDrawMs = nowMs - elapsedMs % STARFIELD_FRAME_INTERVAL_MS;
+      }
       rafId = requestAnimationFrame(tick);
     };
 
@@ -218,12 +247,10 @@ export function StarryNightBackdrop({
       }
     };
 
-    resize();
-    drawFrame(0);
-
     const resizeObserver = new ResizeObserver(() => {
+      if (!isVisible) return;
       resize();
-      if (prefersReducedMotion || !isVisible) {
+      if (prefersReducedMotion) {
         drawFrame(0);
       }
     });
@@ -234,8 +261,10 @@ export function StarryNightBackdrop({
         const entry = entries[0];
         isVisible = Boolean(entry?.isIntersecting);
         if (isVisible) {
+          resize();
+          drawFrame(0);
           startLoop();
-          if (meteorTimer === null && activeMeteors.size === 0) scheduleMeteor(true);
+          if (meteorTimer === null && activeMeteors.size === 0) scheduleMeteor();
         } else {
           stopLoop();
           clearMeteor();
@@ -251,7 +280,7 @@ export function StarryNightBackdrop({
         clearMeteor();
       } else {
         startLoop();
-        if (meteorTimer === null && activeMeteors.size === 0) scheduleMeteor(true);
+        if (meteorTimer === null && activeMeteors.size === 0) scheduleMeteor();
       }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -263,7 +292,7 @@ export function StarryNightBackdrop({
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
     };
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, mode]);
 
   const maskClass =
     mode === "overlay"

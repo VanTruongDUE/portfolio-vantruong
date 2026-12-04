@@ -1,6 +1,7 @@
 import { type MouseEvent, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { GraduationCap, RotateCw } from "lucide-react";
+import { AVATAR_ROTATION_SPRING } from "../lib/motion-tokens";
 
 export interface AvatarIdCardProps {
   portraitUrl: string;
@@ -14,10 +15,10 @@ export function AvatarIdCard({
   lang,
 }: AvatarIdCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
-  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({
-    rx: 0,
-    ry: 0,
-  });
+  const rotationX = useMotionValue(0);
+  const rotationY = useMotionValue(0);
+  const smoothRotationX = useSpring(rotationX, AVATAR_ROTATION_SPRING);
+  const smoothRotationY = useSpring(rotationY, AVATAR_ROTATION_SPRING);
   const prefersReducedMotion = useReducedMotion();
 
   const isVi = lang === "vi";
@@ -27,21 +28,19 @@ export function AvatarIdCard({
     const rect = event.currentTarget.getBoundingClientRect();
     const nx = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
     const ny = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
-    setTilt({
-      rx: Math.round(-ny * 11 * 10) / 10,
-      ry: Math.round(nx * 12 * 10) / 10,
-    });
+    rotationX.set(Math.round(-ny * 11 * 10) / 10);
+    rotationY.set(180 + Math.round(nx * 12 * 10) / 10);
   }
 
   function handlePointerLeave() {
-    if (tilt.rx !== 0 || tilt.ry !== 0) {
-      setTilt({ rx: 0, ry: 0 });
-    }
+    rotationX.set(0);
+    rotationY.set(isFlipped ? 180 : 0);
   }
 
   function handleToggle() {
-    setIsFlipped((prev) => !prev);
-    setTilt({ rx: 0, ry: 0 });
+    setIsFlipped(!isFlipped);
+    rotationX.set(0);
+    rotationY.set(isFlipped ? 0 : 180);
   }
 
   const frontHint = isVi
@@ -67,7 +66,9 @@ export function AvatarIdCard({
       <img
         src={portraitUrl}
         alt={portraitAlt}
-        loading="eager"
+        width={709}
+        height={877}
+        loading="lazy"
         decoding="async"
         className="relative z-10 h-[340px] w-auto object-contain drop-shadow-[0_0_32px_rgba(0,212,255,0.28)] transition-transform duration-500 group-hover:scale-[1.03] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] sm:h-[385px] lg:h-[420px]"
       />
@@ -201,7 +202,7 @@ export function AvatarIdCard({
               <img
                 src="/images/hero-mountain-moon.jpg"
                 alt=""
-                loading="eager"
+                loading="lazy"
                 className="h-full w-full object-cover object-bottom brightness-90 contrast-115"
               />
               <div className="absolute inset-0 bg-[#1E3A8A]/25 mix-blend-multiply" />
@@ -227,7 +228,7 @@ export function AvatarIdCard({
               src={portraitUrl}
               alt=""
               aria-hidden="true"
-              loading="eager"
+              loading="lazy"
               decoding="async"
               className="pointer-events-none relative z-20 mx-auto -mt-7 h-[284px] w-auto pr-6 object-contain object-bottom drop-shadow-[0_6px_16px_rgba(20,29,53,0.38)] sm:-mt-8 sm:h-[320px] lg:h-[336px]"
             />
@@ -353,17 +354,11 @@ export function AvatarIdCard({
         )
       ) : (
         <motion.div
-          animate={{
-            rotateY: (isFlipped ? 180 : 0) + tilt.ry,
-            rotateX: isFlipped ? tilt.rx : 0,
+          style={{
+            rotateX: smoothRotationX,
+            rotateY: smoothRotationY,
+            transformStyle: "preserve-3d",
           }}
-          transition={{
-            type: "spring",
-            stiffness: 170,
-            damping: 20,
-            mass: 0.9,
-          }}
-          style={{ transformStyle: "preserve-3d" }}
           className="relative flex w-full items-center justify-center"
         >
           {/* Front Face: Frameless Cutout Portrait */}

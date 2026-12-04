@@ -164,7 +164,7 @@ export function ContactSection({
     author: guestbook.starterCommentAuthor,
     role: guestbook.starterCommentRole,
     message: guestbook.starterCommentText,
-    avatarUrl: "/images/portrait.png",
+    avatarUrl: "/images/portrait.webp",
     timestamp: "DUE · 2026",
   };
   const combinedFeed = [...gbEntries, starterEntry];
@@ -360,9 +360,9 @@ export function ContactSection({
 
               <figure className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
                 <img
-                  src="/images/techtonic-web.png"
+                  src="/images/techtonic-web.webp"
                   alt={guestbook.activityPhotoCaption}
-                  loading="eager"
+                  loading="lazy"
                   className="aspect-[16/9] w-full object-cover object-top"
                 />
                 <figcaption className="bg-slate-50 px-3.5 py-2 text-[11px] font-medium text-slate-600">

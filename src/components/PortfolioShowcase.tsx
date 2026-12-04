@@ -40,6 +40,8 @@ export interface PortfolioShowcaseProps {
   activeTab: ShowcaseTab;
   onTabChange: (tab: ShowcaseTab) => void;
   onSelectProject: (id: ProjectId) => void;
+  onScrollTo: (top: number, immediate?: boolean) => void;
+  onPreviewOpenChange: (open: boolean) => void;
 }
 
 const TABS_ORDER: ShowcaseTab[] = ["projects", "certificates", "awards"];
@@ -162,6 +164,8 @@ export function PortfolioShowcase({
   activeTab,
   onTabChange,
   onSelectProject,
+  onScrollTo,
+  onPreviewOpenChange,
 }: PortfolioShowcaseProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -215,6 +219,11 @@ export function PortfolioShowcase({
 
   useEffect(() => {
     if (!selectedCredential) return undefined;
+    const previousActive = document.activeElement instanceof HTMLElement
+      ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    onPreviewOpenChange(true);
     closeLightboxRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -223,8 +232,13 @@ export function PortfolioShowcase({
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedCredential]);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      onPreviewOpenChange(false);
+      if (previousActive?.isConnected) previousActive.focus({ preventScroll: true });
+    };
+  }, [selectedCredential, onPreviewOpenChange]);
 
   function scrollToSlide(targetIdx: number) {
     const clamped = Math.min(Math.max(0, targetIdx), Math.max(items.length - 1, 0));
@@ -238,13 +252,11 @@ export function PortfolioShowcase({
     const docTop = rect.top + window.scrollY;
     const travel = Math.max(rect.height - window.innerHeight, 0);
     const ratio = items.length > 1 ? clamped / (items.length - 1) : 0;
-    window.scrollTo({
-      top: docTop + travel * ratio,
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
+    onScrollTo(docTop + travel * ratio);
   }
 
   function handleTabSelect(tab: ShowcaseTab) {
+    if (tab === activeTab) return;
     onTabChange(tab);
     prevIndexRef.current = 0;
     setActiveIndex(0);
@@ -254,10 +266,7 @@ export function PortfolioShowcase({
     if (sec && typeof window !== "undefined") {
       const top = sec.getBoundingClientRect().top + window.scrollY;
       if (window.scrollY > top + 4) {
-        window.scrollTo({
-          top,
-          behavior: "auto",
-        });
+        onScrollTo(top, true);
       }
     }
   }
@@ -418,7 +427,7 @@ export function PortfolioShowcase({
                           <img
                             src={(item as ShowcaseCredentialItem).imageUrl}
                             alt={item.title}
-                            loading="eager"
+                            loading="lazy"
                             decoding="async"
                             className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
                           />
@@ -837,7 +846,7 @@ export function PortfolioShowcase({
                       <img
                         src={cred.imageUrl}
                         alt={cred.title}
-                        loading="eager"
+                        loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover object-center"
                       />
@@ -883,6 +892,7 @@ export function PortfolioShowcase({
         {selectedCredential ? (
           <motion.div
             role="dialog"
+            data-lenis-prevent
             aria-modal="true"
             aria-label={selectedCredential.title}
             initial={{ opacity: 0 }}
