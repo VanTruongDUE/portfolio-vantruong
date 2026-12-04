@@ -184,8 +184,8 @@ export function Hero({ content, onNavigateSection }: HeroProps) {
           </h1>
         </motion.div>
 
-        {/* Layer 3: Foreground Full-Body Mountaineer Standing on Rocky Ledge */}
-        <div className="relative z-20 -mb-2 flex w-full flex-col items-center sm:-mb-3">
+        {/* Layer 3: Foreground Full-Body Mountaineer Grounded on Dark Summit Ridge */}
+        <div className="relative z-20 -mb-3 flex w-full flex-col items-center sm:-mb-4">
           {!imgErrors.explorer ? (
             <motion.div
               style={
@@ -194,20 +194,39 @@ export function Hero({ content, onNavigateSection }: HeroProps) {
               className="pointer-events-none relative flex justify-center will-change-transform"
             >
               <img
-                src="/images/hero-explorer.png"
+                src="/images/hero-explorer-lantern.png"
                 alt={content.portraitAlt}
                 loading="eager"
                 decoding="async"
                 onError={() => markImgError("explorer")}
-                className="h-[44vh] max-h-[415px] w-auto object-contain object-bottom drop-shadow-[0_-4px_22px_rgba(148,197,255,0.18)] sm:h-[49vh] lg:h-[53vh] lg:max-h-[480px]"
+                className="relative z-10 h-[44vh] max-h-[415px] w-auto object-contain object-bottom drop-shadow-[0_-2px_14px_rgba(147,197,253,0.12)] sm:h-[49vh] lg:h-[53vh] lg:max-h-[480px]"
+              />
+
+              {/* Grounded elliptical contact shadow under boots */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-1 left-1/2 z-15 h-5 w-52 -translate-x-1/2 rounded-full bg-[#010308]/95 blur-[6px] sm:w-64"
               />
             </motion.div>
           ) : null}
 
+          {/* Organic Asymmetric Obsidian Rocky Summit Ridge Grounding Both Boots */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 96"
+            preserveAspectRatio="none"
+            className="pointer-events-none relative z-20 -mt-7 h-10 w-full sm:-mt-8 sm:h-12"
+          >
+            <path
+              fill="#02040B"
+              d="M0,96 L0,64 L130,58 L260,66 L410,54 L535,42 L615,36 L675,44 L735,40 L815,48 L920,60 L1080,55 L1250,65 L1440,58 L1440,96 Z"
+            />
+          </svg>
+
           {/* Subtle Rocky Base Shadow Blending into Bottom Horizon */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 bg-gradient-to-t from-[#02040B] via-[#02040B]/70 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-gradient-to-t from-[#02040B] via-[#02040B]/80 to-transparent"
           />
         </div>
 

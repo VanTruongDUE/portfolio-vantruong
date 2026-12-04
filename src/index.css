@@ -354,7 +354,37 @@ html.lenis body {
   animation: hero-glint 4.2s ease-in-out infinite;
 }
 
+.sky-meteor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.sky-meteor-trail {
+  position: absolute;
+  height: 2.25px;
+  transform-origin: left center;
+  border-radius: 50%;
+  background: linear-gradient(to right, #F0F9FF, rgba(186, 230, 253, 0.8) 12%, rgba(125, 211, 252, 0.25) 55%, transparent);
+}
+
+.sky-meteor-trail::before {
+  content: "";
+  position: absolute;
+  inset: -4px auto auto -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, rgba(186, 230, 253, 0.75) 24%, transparent 72%);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sky-meteor {
+    display: none;
+  }
+
   html {
     scroll-behavior: auto;
   }

@@ -199,3 +199,14 @@ export const HORIZON_RISE_VARIANTS: Variants = {
 };
 
 export const TAP_SCALE = 0.97;
+
+export const METEOR_MOTION = {
+  firstDelayMs: [250, 550],
+  intervalMs: [1200, 1900],
+  duration: [0.55, 0.85],
+  batchCount: [6, 6],
+  stagger: [0.04, 0.07],
+  angleDegrees: [24, 36],
+  trailLength: [210, 380],
+  travelDistance: [400, 760],
+} as const;

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { useReducedMotion } from "motion/react";
+import { animate, useReducedMotion } from "motion/react";
+import { METEOR_MOTION } from "../lib/motion-tokens";
 
 export interface StarryNightBackdropProps {
   mode?: "full" | "overlay";
@@ -67,6 +68,7 @@ export function StarryNightBackdrop({
 }: StarryNightBackdropProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const meteorLayerRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -81,6 +83,74 @@ export function StarryNightBackdrop({
     let height = 0;
     let rafId: number | null = null;
     let isVisible = false;
+    let meteorTimer: number | null = null;
+    const activeMeteors = new Map<HTMLSpanElement, () => void>();
+
+    const randomBetween = ([min, max]: readonly [number, number]) =>
+      min + Math.random() * (max - min);
+
+    const clearMeteor = () => {
+      if (meteorTimer !== null) {
+        window.clearTimeout(meteorTimer);
+        meteorTimer = null;
+      }
+      activeMeteors.forEach((stop, meteor) => {
+        stop();
+        meteor.remove();
+      });
+      activeMeteors.clear();
+    };
+
+    const scheduleMeteor = (first = false) => {
+      if (prefersReducedMotion || !isVisible || document.hidden) return;
+      meteorTimer = window.setTimeout(() => {
+        meteorTimer = null;
+        const layer = meteorLayerRef.current;
+        if (!layer || !isVisible || document.hidden) return;
+
+        // Use the visible slice even when the About background spans several screens.
+        const rect = container.getBoundingClientRect();
+        const visibleTop = Math.max(0, -rect.top);
+        const visibleHeight = Math.min(rect.bottom, window.innerHeight) -
+          Math.max(rect.top, 0);
+        if (visibleHeight <= 0) return;
+
+        const [minCount, maxCount] = METEOR_MOTION.batchCount;
+        const count = minCount + Math.floor(Math.random() * (maxCount - minCount + 1));
+        const stagger = randomBetween(METEOR_MOTION.stagger);
+        for (let index = 0; index < count; index++) {
+          const angle = randomBetween(METEOR_MOTION.angleDegrees);
+          const distance = Math.min(width * 0.8, randomBetween(METEOR_MOTION.travelDistance));
+          const trailLength = Math.min(width * 0.5, randomBetween(METEOR_MOTION.trailLength));
+          const meteor = document.createElement("span");
+          meteor.className = "sky-meteor";
+          meteor.style.left = `${width * (0.35 + Math.random() * 0.55)}px`;
+          meteor.style.top = `${visibleTop + visibleHeight * (0.08 + Math.random() * 0.28)}px`;
+          const trail = document.createElement("span");
+          trail.className = "sky-meteor-trail";
+          trail.style.width = `${trailLength}px`;
+          trail.style.transform = `rotate(${-angle}deg)`;
+          meteor.appendChild(trail);
+          layer.appendChild(meteor);
+
+          const flight = animate(meteor, {
+            x: [0, -distance],
+            y: [0, distance * Math.tan(angle * Math.PI / 180)],
+            opacity: [0, 0.95, 0.8, 0],
+          }, {
+            duration: randomBetween(METEOR_MOTION.duration),
+            delay: index * stagger,
+            ease: "linear",
+            onComplete: () => {
+              meteor.remove();
+              activeMeteors.delete(meteor);
+            },
+          });
+          activeMeteors.set(meteor, () => flight.stop());
+        }
+        scheduleMeteor();
+      }, randomBetween(first ? METEOR_MOTION.firstDelayMs : METEOR_MOTION.intervalMs));
+    };
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
@@ -130,7 +200,7 @@ export function StarryNightBackdrop({
     };
 
     const tick = (nowMs: number) => {
-      if (!isVisible) {
+      if (!isVisible || document.hidden) {
         rafId = null;
         return;
       }
@@ -143,7 +213,7 @@ export function StarryNightBackdrop({
         drawFrame(0);
         return;
       }
-      if (rafId === null && isVisible) {
+      if (rafId === null && isVisible && !document.hidden) {
         rafId = requestAnimationFrame(tick);
       }
     };
@@ -165,16 +235,31 @@ export function StarryNightBackdrop({
         isVisible = Boolean(entry?.isIntersecting);
         if (isVisible) {
           startLoop();
+          if (meteorTimer === null && activeMeteors.size === 0) scheduleMeteor(true);
         } else {
           stopLoop();
+          clearMeteor();
         }
       },
       { threshold: 0.02 }
     );
     intersectionObserver.observe(container);
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+        clearMeteor();
+      } else {
+        startLoop();
+        if (meteorTimer === null && activeMeteors.size === 0) scheduleMeteor(true);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
     return () => {
       stopLoop();
+      clearMeteor();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
     };
@@ -207,6 +292,7 @@ export function StarryNightBackdrop({
         ref={canvasRef}
         className="absolute inset-0 h-full w-full"
       />
+      <div ref={meteorLayerRef} className="absolute inset-0 overflow-hidden" />
     </div>
   );
 }
